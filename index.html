@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아크릴 수출 데이터 플랫폼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 정돈된 업무 도구. 장식 대신 여백과 숫자.
+   IDEA: 오퍼 검토 책상 — 내부 데이터와 외부 시장 두 서랍을 위쪽 메뉴에서 바꿔 연다.
+   PICTURE: 사선 무늬 막대, 국가별 판매 타일, 점으로 찍은 세계 지도.
+   COLOUR and TYPE: 따뜻한 밝은 회색 바탕, 흰 카드, 검정 알약 메뉴, 강조는 파랑 하나. Inter + Noto Sans KR, 숫자는 중간 굵기로 크게.
+   LAYOUT: 상단 가로 메뉴, 큰 제목과 필터 한 줄, 카드는 화면당 서너 개. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F3F1,#0F0F10);--panel:light-dark(#FFFFFF,#18181A);--ink:light-dark(#111111,#F4F4F2);--txt:light-dark(#55554F,#BDBDB7);--mute:light-dark(#9B9B95,#7E7E78);
+--line:light-dark(#EBEBE7,#28282B);--line2:light-dark(#DCDCD7,#38383C);--soft:light-dark(#F6F6F4,#202023);
+--blue:light-dark(#3352FF,#7088FF);--blue2:light-dark(#A8B6FF,#3E4FA8);--blue3:light-dark(#E6EAFF,#1D2347);
+--k:light-dark(#1C1C1C,#E8E8E4);--k2:light-dark(#CFCFCA,#4A4A4D);
+--grn:light-dark(#1A9E5C,#4CCB8A);--grn-s:light-dark(#E9F7EF,#13301F);--red:light-dark(#D6453D,#FF7A72);--red-s:light-dark(#FCEDEC,#3A1A18);--amb:light-dark(#B7791F,#E9B44C);--amb-s:light-dark(#FBF3E4,#33280F);
+--dot:light-dark(#DDDDD8,#2C2C30);--dot2:light-dark(#8D8D87,#77777A);--pill:light-dark(#111111,#F4F4F2);--onpill:light-dark(#FFFFFF,#111111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.55 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:clip;letter-spacing:-.005em}
+b,strong{color:var(--ink);font-weight:600}
+a{color:var(--blue);text-decoration:none}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+/* top nav */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 32px}
+.bar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px;max-width:1360px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--ink);font-size:15px;margin-right:6px;white-space:nowrap}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--pill);display:grid;place-items:center}
+.logo i svg{width:15px;height:15px;stroke:var(--onpill)}
+.navs{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.navs::-webkit-scrollbar{display:none}.navs>*{flex:none}
+.navs a{display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;color:var(--txt);font-size:13.5px;white-space:nowrap}
+.navs a:hover{color:var(--ink)}
+.navs a.on{background:var(--pill);color:var(--onpill);font-weight:500}
+.sw2{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;margin:0 6px;flex:none}
+.sw2 button{border:0;background:none;padding:0 13px;min-height:30px;border-radius:999px;font-size:12.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.sw2 button.on{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line2)}
+.vsep{width:1px;height:20px;background:var(--line2);margin:0 4px;flex:none}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.icb{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;flex:none}
+.icb svg{width:17px;height:17px;stroke:var(--ink)}.icb:hover{background:var(--soft)}
+.icb.on{background:var(--pill)}.icb.on svg{stroke:var(--onpill)}
+.icb .dotr{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--panel)}
+.me{width:38px;height:38px;border-radius:50%;background:var(--blue3);color:var(--blue);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.pop{position:absolute;top:calc(100% + 8px);right:0;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.10);padding:6px;z-index:30;max-height:440px;overflow:auto}
+.qbox{display:flex;align-items:center;gap:8px;padding:6px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.qbox svg{width:16px;height:16px;stroke:var(--mute);flex:none}
+.qbox input{flex:1;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);min-height:34px;outline:none}
+.pop .it{display:flex;width:100%;justify-content:space-between;gap:10px;border:0;background:none;padding:9px 10px;border-radius:10px;text-align:left;cursor:pointer;font-size:13px;color:var(--ink)}
+.pop .it:hover{background:var(--soft)}.pop .it small{color:var(--mute)}
+/* page */
+.view{max-width:1360px;margin:0 auto;padding:18px 32px 120px}
+.ph{display:flex;align-items:flex-end;gap:14px 20px;flex-wrap:wrap;margin:8px 0 22px}
+.ph h1{margin:0;font-size:34px;line-height:1.15;color:var(--ink);font-weight:500;letter-spacing:-.025em}
+.ph p{margin:8px 0 0;color:var(--txt);font-size:14px;max-width:72ch}
+.ph .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chipd{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;min-height:36px;padding:0 6px 0 14px;font-size:12.5px;color:var(--mute);position:relative}
+.chipd select{appearance:none;border:0;background:none;font:inherit;font-weight:500;color:var(--ink);padding:0 22px 0 0;min-height:34px;cursor:pointer}
+.chipd::after{content:"";position:absolute;right:13px;top:14px;width:5px;height:5px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);pointer-events:none}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;min-height:36px;padding:0 15px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn svg{width:15px;height:15px;stroke:currentColor}.btn:hover{background:var(--soft)}
+.btn.p{background:var(--pill);border-color:var(--pill);color:var(--onpill)}.btn.p:hover{opacity:.88}
+.btn.sm{min-height:30px;padding:0 11px;font-size:12px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gside{grid-template-columns:260px minmax(0,1fr)}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.view>*+*{margin-top:14px}.view>.ph+*{margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;flex-wrap:wrap}
+.ch h2{margin:0;font-size:14.5px;font-weight:600;color:var(--ink)}
+.ch p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.ch .cr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.more{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:default;flex:none}
+.more svg{width:14px;height:14px;fill:var(--mute)}
+.cb{padding:0 18px 18px}.cb.flush{padding:0 0 4px}
+/* kpi */
+.kpi{padding:16px 18px 16px;display:flex;flex-direction:column}
+.kpi .kh{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--txt);font-weight:500}
+.kpi .kv{font-size:34px;font-weight:500;color:var(--ink);letter-spacing:-.03em;line-height:1.15;margin:14px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .kv small{font-size:14px;font-weight:400;color:var(--mute);margin-left:4px;letter-spacing:0}
+.kpi .kf{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
+.kpi .ks{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dl{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.dl.up{background:var(--grn-s);color:var(--grn)}.dl.dn{background:var(--red-s);color:var(--red)}.dl.nt{background:var(--soft);color:var(--txt)}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{font-size:11.5px;color:var(--mute);font-weight:500;text-align:left;padding:9px 14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+thead th:first-child,tbody td:first-child{padding-left:18px}thead th:last-child,tbody td:last-child{padding-right:18px}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nm{color:var(--ink);font-weight:500}
+td .sub{display:block;font-size:12px;color:var(--mute);font-weight:400}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+tr.on td{background:var(--blue3)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:500;white-space:nowrap;line-height:21px;border:1px solid transparent}
+.tag.b{background:var(--blue3);color:var(--blue)}.tag.k{background:var(--soft);color:var(--k);border-color:var(--line2)}.tag.g{background:var(--grn-s);color:var(--grn)}
+.tag.a{background:var(--amb-s);color:var(--amb)}.tag.r{background:var(--red-s);color:var(--red)}.tag.n{background:var(--soft);color:var(--txt)}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:600;flex:none;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.cell{display:flex;align-items:center;gap:11px;min-width:220px}
+.ut{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0 18px}
+.ut button{border:0;background:none;padding:11px 0;font-size:13.5px;color:var(--mute);cursor:pointer;box-shadow:inset 0 -2px 0 transparent;white-space:nowrap}
+.ut button.on{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:999px;background:var(--panel);padding:0 12px;min-height:30px;font-size:12.5px;color:var(--txt);cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--pill);border-color:var(--pill);color:var(--onpill)}
+.seg{display:inline-flex;background:var(--soft);padding:3px;border-radius:999px}
+.seg button{border:0;background:none;padding:0 12px;min-height:30px;border-radius:999px;font-size:12.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line2)}
+input[type=number],input[type=text],select.in{font:inherit;font-size:15px;min-height:42px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;background:var(--panel);color:var(--ink);width:100%}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mute)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* charts */
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.fig.clip>svg{overflow:hidden}
+.gl{stroke:var(--line);stroke-width:1}.ax{fill:var(--mute);font-size:11px}
+.guide{stroke:var(--ink);stroke-opacity:.25}
+.ln{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.ln.h{stroke:var(--blue);stroke-width:2.2}.ln.k{stroke:var(--k);stroke-width:1.6}.ln.o{stroke:var(--k2);stroke-width:1.6;stroke-dasharray:4 4}.ln.n{stroke:var(--dot2);stroke-width:1.8}
+.dot.h{fill:var(--blue)}.dot.k{fill:var(--k)}.dot.o{fill:var(--k2)}.dot.n{fill:var(--dot2)}
+.bar.h{fill:url(#hb)}.bar.h.cur{fill:var(--blue)}.bar.k{fill:url(#hk);stroke:var(--k2);stroke-width:.6}.bar.k.cur{fill:var(--k)}.bar.o{fill:var(--dot)}.bar.l{fill:var(--blue2)}
+.tip{position:absolute;z-index:5;background:var(--pill);color:var(--onpill);border-radius:12px;padding:9px 12px;font-size:12px;pointer-events:none;min-width:160px;line-height:1.7}
+.tip b{color:var(--onpill)}.tip div{display:flex;align-items:center;gap:6px}.tip span{margin-left:auto;padding-left:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.lg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--txt)}
+.sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;background:var(--k2)}
+.sw.h{background:var(--blue)}.sw.k{background:var(--k)}.sw.o{background:var(--k2)}.sw.l{background:var(--blue2)}.sw.n{background:var(--dot2)}
+.mdot{fill:var(--dot)}.mdot.mk{fill:light-dark(#BDBDB7,#46464A);cursor:pointer}.mdot.hot{fill:var(--dot2);cursor:pointer}.mdot.sel{fill:var(--blue)}.mdot.org{fill:var(--k)}
+.arc{fill:none;stroke:var(--blue);stroke-opacity:.3;stroke-linecap:round}
+.callout rect{fill:var(--pill)}.callout text{fill:var(--onpill);font-size:10.5px}.callout .v{font-weight:600;font-size:12px}.callout.s rect{fill:var(--blue)}.callout.s text{fill:#fff}
+/* treemap */
+.tm{position:relative;height:380px}
+.tile{position:absolute;border-radius:12px;padding:10px 12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:filter .15s}
+.tile:hover{filter:brightness(.96)}
+.tile b{font-weight:500;font-size:13px;color:inherit;white-space:nowrap}
+.tile .tv{font-size:20px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.tile .ts{font-size:11.5px;opacity:.75;white-space:nowrap}
+.tile .tb{margin-top:auto;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.tile .tb i{display:block;height:100%;background:currentColor}
+.tile.sm .tv{font-size:15px}.tile.xs{padding:7px 8px}.tile.xs .tv,.tile.xs .ts,.tile.xs .tb{display:none}
+.tile.on{outline:2px solid var(--ink);outline-offset:2px}
+/* misc */
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-top:1px solid var(--line)}
+.alist .ai{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px}
+.alist .t{font-size:13px;color:var(--ink);line-height:1.45}.alist .t small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.alist a{margin-left:auto;font-size:12px;font-weight:500;white-space:nowrap;color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:2px 10px}
+.insight{position:relative;border-radius:18px;padding:20px;overflow:hidden;color:#16181f;background:radial-gradient(120% 90% at 100% 0%,#FFD6BF 0%,rgba(255,214,191,0) 55%),radial-gradient(90% 90% at 0% 100%,#BFCBFF 0%,rgba(191,203,255,0) 60%),linear-gradient(160deg,#EEF1FF,#FBEDE6);display:flex;flex-direction:column;min-height:220px}
+.insight .pl{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:500}
+.insight .big{font-size:44px;font-weight:500;letter-spacing:-.03em;margin-top:auto;line-height:1.1}
+.insight p{margin:6px 0 0;font-size:13.5px;line-height:1.5}.insight small{display:block;font-size:12px;opacity:.65;margin-top:6px}
+.askbar{display:flex;align-items:center;gap:10px;margin:4px 18px 18px;border:1px solid var(--line2);border-radius:14px;padding:6px 6px 6px 14px;background:var(--panel)}
+.askbar svg{width:16px;height:16px;stroke:var(--blue);flex:none}
+.askbar input{flex:1;border:0;background:none;font:inherit;font-size:13.5px;color:var(--ink);min-height:34px;outline:none}
+.clist button{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 18px;font-size:13.5px;color:var(--ink);cursor:pointer}
+.clist button:hover{background:var(--soft)}
+.clist .v{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.clist .bar2{grid-column:1/-1;height:3px;border-radius:2px;background:var(--soft)}.clist .bar2 i{display:block;height:100%;border-radius:2px;background:var(--k2)}
+.clist button.on{background:var(--soft)}.clist button.on .bar2 i{background:var(--blue)}
+.track{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--soft)}.track i{display:block;height:100%}
+.track .h{background:var(--blue)}.track .k{background:var(--k)}.track .l{background:var(--blue2)}.track .n{background:var(--dot2)}
+.rows .row{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:14px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:13.5px}
+.rows .row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mix{display:flex;height:28px;border-radius:8px;overflow:hidden;font-size:11.5px;gap:2px}.mix i{display:flex;align-items:center;justify-content:center;font-style:normal;white-space:nowrap;overflow:hidden;font-weight:500;border-radius:6px}
+.mix .m0{background:var(--soft);color:var(--ink);border:1px solid var(--line2)}.mix .m1{background:var(--blue2);color:#10195a}.mix .m2{background:var(--blue);color:#fff}
+.vd{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.vd .big{font-size:46px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.vd p{margin:0;font-size:14px;color:var(--ink);line-height:1.5;flex:1;min-width:200px}.vd small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;border-top:1px solid var(--line)}
+.kgrid>div{padding:14px 16px 2px 0}.kgrid>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.kgrid .l{font-size:12px;color:var(--mute)}.kgrid .v{font-size:22px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:2px 0}.kgrid .s{font-size:12px;color:var(--txt)}
+.kgrid .v.b{color:var(--blue)}
+.mstat{display:flex;flex-direction:column;gap:20px;padding:6px 18px 18px}
+.mstat .l{font-size:12.5px;color:var(--mute)}.mstat .v{font-size:24px;font-weight:500;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.mstat .v small{font-size:13px;font-weight:400;color:var(--txt);margin-left:3px}
+.mapwrap{display:grid;grid-template-columns:220px minmax(0,1fr)}
+.drop{display:block;border:1.5px dashed var(--line2);border-radius:16px;padding:34px 20px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop.over{border-color:var(--blue);background:var(--blue3)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;font-size:12px}
+.note{font-size:12px;color:var(--mute);margin:12px 2px 0}
+.empty{padding:28px 18px;color:var(--mute);font-size:13px;text-align:center}
+.scroll{overflow-x:auto}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,10,10,.28);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:10px;right:10px;bottom:10px;width:min(540px,calc(100vw - 20px));background:var(--panel);z-index:41;transform:translateX(110%);transition:transform .25s ease;overflow-y:auto;border-radius:20px;border:1px solid var(--line)}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.dh h3{margin:0;font-size:17px;color:var(--ink);font-weight:600}.dh p{margin:0;font-size:12px;color:var(--mute)}
+.dh .icb{margin-left:auto}
+.db{padding:18px 20px 30px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;font-size:13px;margin-bottom:20px}
+.meta div span{display:block;font-size:11.5px;color:var(--mute)}.meta div b{font-weight:500}
+.dt{font-size:13.5px;font-weight:600;color:var(--ink);margin:22px 0 8px;display:flex;justify-content:space-between;align-items:center}
+textarea{width:100%;font:13px/1.65 Inter,"Noto Sans KR",sans-serif;border:1px solid var(--line2);border-radius:14px;padding:14px;background:var(--soft);color:var(--ink);resize:vertical}
+/* chatbot */
+.fab{position:fixed;right:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 15px;border-radius:999px;border:0;background:var(--pill);color:var(--onpill);font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.fab svg{width:18px;height:18px;stroke:var(--onpill)}
+.chat{position:fixed;right:24px;bottom:84px;z-index:50;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.16);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transition:transform .18s ease,opacity .18s ease}
+.chat.off{opacity:0;transform:scale(.95) translateY(8px);pointer-events:none}
+.chd{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 18px;border-bottom:1px solid var(--line)}
+.chd b{display:block;font-size:14px}.chd small{font-size:12px;color:var(--mute)}
+.chd .icb{margin-left:auto}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.6}
+.msg.bot{background:var(--soft);color:var(--ink);border-top-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--pill);color:var(--onpill);border-top-right-radius:6px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.sugg button{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--txt);cursor:pointer;text-align:left}
+.sugg button:hover{border-color:var(--ink);color:var(--ink)}
+.cin{display:flex;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--line)}
+.cin input{flex:1;min-height:42px;border:1px solid var(--line2);border-radius:999px;padding:0 16px;font:inherit;font-size:14px;background:var(--panel);color:var(--ink)}
+.cin button{width:42px;height:42px;border-radius:50%;border:0;background:var(--pill);display:grid;place-items:center;cursor:pointer}.cin button svg{width:17px;height:17px;stroke:var(--onpill)}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--pill);color:var(--onpill);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.drawer,.scrim,.chat,.toast,.tile{transition:none}}
+@media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g12{grid-template-columns:1fr}}
+@media(max-width:860px){
+ .top{padding:10px 12px;position:static}.bar{flex-wrap:wrap;padding:8px}.logo span{display:none}.navs{order:3;flex-basis:100%}.tools{margin-left:auto}
+ .view{padding:12px 14px 110px}.ph h1{font-size:28px}
+ .g3,.g2,.mapwrap,.gside{grid-template-columns:1fr}.gside .clist{display:flex;overflow-x:auto}.gside .clist button{flex:none;width:auto;border-top:0;grid-template-columns:auto auto}.gside .clist .bar2{display:none}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kgrid>div:nth-child(3){border-left:0;padding-left:0}
+ .mstat{flex-direction:row;flex-wrap:wrap;gap:16px}
+ .rows .row{grid-template-columns:84px minmax(0,1fr) 90px;padding:10px 14px}
+ .tm{height:440px}
+ .fab{right:14px;bottom:14px}.chat{right:14px;bottom:72px}
+}
+@media(max-width:520px){.g4{grid-template-columns:1fr}.kpi .kv{font-size:30px}}
+
+/* 경쟁사 여러 곳 */
+.ln.x{stroke:light-dark(#7C7C76,#A3A39D);stroke-width:1.6;stroke-dasharray:6 3}.ln.y{stroke:light-dark(#B4B4AD,#6E6E70);stroke-width:1.6;stroke-dasharray:2 3}
+.dot.x{fill:light-dark(#7C7C76,#A3A39D)}.dot.y{fill:light-dark(#B4B4AD,#6E6E70)}
+.bar.x{fill:light-dark(#9A9A94,#77777A)}.bar.y{fill:light-dark(#CFCFC9,#4A4A4D)}.bar.x.cur{fill:light-dark(#7C7C76,#A3A39D)}.bar.y.cur{fill:light-dark(#B4B4AD,#6E6E70)}
+.sw.x{background:light-dark(#7C7C76,#A3A39D)}.sw.y{background:light-dark(#B4B4AD,#6E6E70)}
+td .sw{margin-right:8px}
+.chipd.cp{border-color:var(--ink)}
+.nsub{font-size:11.5px;opacity:.6;margin-left:4px}
+.av.lg{width:52px;height:52px;font-size:16px}
+/* 홈 히어로 */
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 28px 22px;margin-top:6px}
+.hl h1{margin:0;font-size:30px;font-weight:500;color:var(--ink);letter-spacing:-.025em}
+.hl p{margin:6px 0 0;font-size:14px}
+.hsearch{position:relative;display:flex;align-items:center;gap:10px;margin-top:20px;border:1px solid var(--line2);border-radius:16px;padding:0 16px;background:var(--soft);max-width:760px}
+.hsearch svg{width:18px;height:18px;stroke:var(--mute);flex:none}
+.hsearch input[type=text]{border:0;background:none;min-height:54px;padding:0;font-size:16px}
+.hsearch input:focus{outline:none}.hsearch:focus-within{border-color:var(--ink);background:var(--panel)}
+.hsearch .pop{left:0;right:0;width:auto;top:calc(100% + 6px)}
+.pins{margin-top:24px}
+.pt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pt b{font-size:14px}.pt span{font-size:12px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.acard{display:flex;flex-direction:column;gap:12px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;cursor:pointer}
+.acard:hover{border-color:var(--ink)}
+.ah{display:flex;align-items:center;gap:10px}.ah b{display:block;font-size:13.5px;font-weight:500;line-height:1.3}.ah span{font-size:12px;color:var(--mute)}.ah .tag{margin-left:auto;color:inherit;flex:none}
+.ah .tag.g{color:var(--grn)}.ah .tag.r{color:var(--red)}.ah .tag.n{color:var(--txt)}
+.am{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.am span{display:block;font-size:11px;color:var(--mute)}.am b{white-space:nowrap;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.sec{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px!important}.sec h2{margin:0;font-size:18px;font-weight:600;color:var(--ink)}.sec span{font-size:12.5px;color:var(--mute)}.sec .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.sec+*{margin-top:12px!important}
+.oc{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+@media(max-width:860px){.hero{padding:20px 16px}.hl h1{font-size:24px}.oc{grid-template-columns:1fr}}
+
+.cmp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 18px}
+.cmp .cl{font-size:12.5px;font-weight:600;color:var(--ink);margin-right:2px}
+.cs{display:flex;gap:6px;flex-wrap:wrap}
+.cchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:0 4px 0 12px;min-height:34px;font-size:13px;color:var(--ink);background:var(--soft)}
+.cchip button{border:0;background:none;width:24px;height:24px;border-radius:50%;cursor:pointer;color:var(--mute);font-size:15px;line-height:1}.cchip button:hover{background:var(--line);color:var(--ink)}
+.csearch{position:relative;display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:360px;border:1px solid var(--line2);border-radius:999px;padding:0 14px;background:var(--panel)}
+.csearch svg{width:15px;height:15px;stroke:var(--mute);flex:none}
+.csearch input[type=text]{border:0;background:none;min-height:34px;padding:0;font-size:13.5px}.csearch input:focus{outline:none}.csearch:focus-within{border-color:var(--ink)}
+.csearch .pop{left:0;right:auto;width:340px}
+.poph{font-size:11.5px;color:var(--mute);padding:6px 10px 4px}
+select:disabled{opacity:.6;cursor:not-allowed}
+
+.back{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--txt);margin:4px 0 -6px;padding:4px 10px 4px 0}.back:hover{color:var(--ink)}
+.hsearch.sm{margin-top:0;min-width:260px;border-radius:999px;padding:0 14px}.hsearch.sm input[type=text]{min-height:36px;font-size:13.5px}.hsearch.sm .pop{left:auto;right:0;width:340px}
+.view>.back+.ph{margin-top:0}
+
+/* 사이드바 레이아웃 */
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px 14px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.side .logo{padding:2px 8px;margin:0}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav a,.sfoot a{display:flex;align-items:center;gap:11px;min-height:38px;padding:0 12px;border-radius:999px;color:var(--txt);font-size:13.5px;white-space:nowrap}
+.snav a svg,.sfoot a svg{width:17px;height:17px;stroke:var(--mute);flex:none}
+.snav a:hover,.sfoot a:hover{color:var(--ink);background:var(--soft)}
+.snav a.on,.sfoot a.on{background:var(--pill);color:var(--onpill);font-weight:500}.snav a.on svg,.sfoot a.on svg{stroke:var(--onpill)}
+.sg{font-size:11.5px;color:var(--mute);padding:16px 12px 6px}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.asof{padding:4px 12px 6px;font-size:11.5px;color:var(--mute);line-height:1.6}.asof b{display:block;font-size:13px;color:var(--ink);font-weight:500}.asof span{display:block}
+.mainw{min-width:0}
+.top{padding:14px 28px 6px}
+.bar{max-width:1360px;padding:8px 8px 8px 14px;min-height:56px}
+.ctx{flex:1;min-width:0}
+.crumb{font-size:13.5px;color:var(--mute)}.crumb b{color:var(--ink);font-weight:500}
+.bar .cmp{border:0;padding:0;background:none;border-radius:0}
+.view{padding:14px 28px 120px}
+@media(max-width:960px){
+ .shell{grid-template-columns:68px minmax(0,1fr)}
+ .side{padding:14px 10px;align-items:center}
+ .side .logo span,.sg,.asof,.snav a span,.sfoot a span{display:none}
+ .snav{align-items:center;gap:4px}.snav a,.sfoot a{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+ .sg{display:block;height:1px;padding:0;margin:10px 6px;background:var(--line);font-size:0;width:28px}
+ .top{padding:12px 16px 4px}.view{padding:10px 16px 110px}
+}
+@media(max-width:600px){
+ .shell{grid-template-columns:1fr}
+ .side{position:sticky;top:0;z-index:25;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:6px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .sg{display:none}
+ .snav{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:2px;flex:1}.snav::-webkit-scrollbar{display:none}.snav>*{flex:none}
+ .sfoot{margin:0;border:0;padding:0;flex-direction:row}
+ .top{position:static;padding:10px 12px 4px}.bar{flex-wrap:wrap}.ctx{flex-basis:100%;order:2}
+ .view{padding:10px 14px 110px}
+}
+
+
+.bfilt{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:0 18px 14px}
+.supchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.supchips .sl{font-size:12px;color:var(--mute);margin-right:2px}
+.schip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:0 10px;min-height:30px;font-size:12.5px;color:var(--txt);cursor:pointer;white-space:nowrap}
+.schip i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px var(--line2)}.schip span{color:var(--mute);font-variant-numeric:tabular-nums}
+.schip.on{border-color:var(--ink);color:var(--ink);font-weight:500;background:var(--soft)}.schip.clr{border-style:dashed;color:var(--mute)}
+.track.sup{height:8px;gap:1px;background:none}.track.sup i:first-child{border-radius:4px 0 0 4px}.track.sup i:last-child{border-radius:0 4px 4px 0}
+@media(min-width:601px){.gside .clist{max-height:640px;overflow-y:auto}}
+
+/* 모양 정리: 알약은 물어보기 버튼만 */
+.btn,.chipd,.csearch,.hsearch.sm,.cchip,.chip,.schip{border-radius:9px}
+.chipd::after{top:15px}
+.seg{border-radius:10px}.seg button{border-radius:7px}
+.tag{border-radius:5px;padding:0 7px}
+.dl{border-radius:5px}
+.snav a,.sfoot a{border-radius:10px}
+.alist a{border-radius:7px}
+.cin input{border-radius:12px}.cin button{border-radius:12px}
+.toast{border-radius:10px}
+.more{border-radius:8px}
+.icb{border-radius:10px}.me{border-radius:10px}
+.callout rect{rx:6}
+.ddw{position:relative;margin-left:auto;align-self:center}
+.dd{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);border-radius:9px;min-height:34px;padding:0 10px 0 12px;font-size:12.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.dd b{color:var(--ink);font-weight:500}.dd svg{width:14px;height:14px;stroke:var(--mute)}.dd.act{border-color:var(--ink)}
+.ddpop{position:absolute;right:0;top:calc(100% + 6px);width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.1);padding:6px;z-index:30}
+.ddit{display:grid;grid-template-columns:18px 10px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--ink)}
+.ddit:hover{background:var(--soft)}.ddit input{grid-row:1/3;width:16px;height:16px;margin:0}.ddit i{grid-row:1/3;width:9px;height:9px;border-radius:2px}.ddit small{grid-column:3;color:var(--mute);font-size:11.5px}
+.ddclr{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 10px 6px;margin-top:4px;font-size:12.5px;color:var(--txt);cursor:pointer}
+.ut{align-items:stretch}
+.ut .dd{border:1px solid var(--line2);padding:0 10px 0 12px;box-shadow:none;margin:6px 0;color:var(--mute)}.ut .dd.act{border-color:var(--ink)}.ut .ddclr{padding:9px 10px 6px;margin:4px 0 0;box-shadow:none;border-top:1px solid var(--line)}
+
+.ofin{display:flex;gap:10px;align-items:flex-end}.ofin label.f{gap:4px}.ofin select{width:120px}.ofin input{width:140px}
+.ofres{max-width:980px}
+.ofhead{margin:0;font-size:20px;line-height:1.45;color:var(--ink);letter-spacing:-.01em}.ofhead b{font-weight:600}.ofhead b.hi{color:var(--red)}.ofhead b.lo{color:var(--grn)}
+.ofsub{margin:6px 0 10px;font-size:12.5px;color:var(--mute);max-width:80ch}
+.reft{max-width:720px}.reft td .sw{margin-right:8px}
+.ofdet{margin-top:14px}.ofdet summary{cursor:pointer;font-size:13px;color:var(--txt);padding:6px 0}.ofdet summary:hover{color:var(--ink)}
+@media(max-width:860px){.ofin{flex-wrap:wrap}.ofhead{font-size:17px}}
+
+.stools{display:flex;gap:6px;padding:0 6px}.stools>div{position:relative}
+.stools .pop{left:0;right:auto;top:calc(100% + 6px)}
+.stools .me{margin-left:auto}
+.view{padding-top:22px}
+.top:not([hidden])+.view{padding-top:14px}
+@media(max-width:960px){.stools{flex-direction:column;align-items:center;padding:0}.stools .me{margin:0}.stools .pop{left:calc(100% + 8px);top:0}}
+@media(max-width:600px){.stools{flex-direction:row;order:3}.stools .me{display:none}.stools .pop{left:auto;right:0;top:calc(100% + 6px);width:min(340px,90vw)}}
+.side{overflow:visible;z-index:30}.stools .pop{z-index:40}
+
+.erpl{font-size:12px;color:var(--mute);margin-right:4px}.erpl b{color:var(--ink);font-weight:500}
+.upm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}.upm[hidden]{display:none}
+.upbg{position:absolute;inset:0;background:rgba(10,10,10,.32)}
+.upc{position:relative;width:min(520px,100%);background:var(--panel);border-radius:18px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+
+/* 상단 도구: 오른쪽 위, 띠 없이 */
+.top{position:static;display:flex;align-items:center;gap:12px;max-width:1360px;margin:0 auto;padding:18px 32px 0;background:none;box-sizing:content-box}
+.top .bar{flex:1;min-width:0;margin:0}
+.top .tools{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0}
+.top .tools>div{position:relative}.top .tools .pop{right:0;left:auto;top:calc(100% + 8px);z-index:40}
+.view{padding-top:6px}.top.has+.view{padding-top:14px}
+@media(max-width:960px){.top{padding:14px 20px 0}}
+@media(max-width:600px){.top{padding:10px 12px 0;flex-wrap:wrap}.top .bar{order:2;flex-basis:100%}.top .tools .me{display:none}}
+/* 견적 단가 검토 */
+.ofgrid{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:48px;align-items:start}
+.ofl{display:flex;flex-direction:column;gap:28px}
+.ofin{flex-direction:column;align-items:stretch;gap:14px}.ofin select,.ofin input{width:100%}
+.ofk{border-top:1px solid var(--line);padding-top:18px}
+.ofk .l{display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.ofk>b{display:block;font-size:36px;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.ofk>b.hi{color:var(--red)}.ofk>b.lo{color:var(--grn)}.ofk>b small{font-size:13px;font-weight:500;color:var(--mute);margin-left:6px;letter-spacing:0}
+.ofk p{margin:8px 0 0;font-size:13px;color:var(--txt);line-height:1.5}.ofk p b{color:var(--ink);font-weight:600}
+.ofrh{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;justify-content:space-between}.ofrh span{font-weight:400;color:var(--mute);font-size:12px}
+.ofl2{margin:2px 0 28px}
+.reft{max-width:none;width:100%}
+@media(max-width:860px){.ofgrid{grid-template-columns:1fr;gap:28px}.ofk>b{font-size:30px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <pattern id="hb" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--blue3)"/><rect width="1.3" height="5" fill="var(--blue)"/></pattern>
+  <pattern id="hk" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--soft)"/><rect width="1.1" height="5" fill="var(--k2)"/></pattern>
+  <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".16"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+ </defs>
+</svg>
+<div class="shell">
+<aside class="side">
+ <a class="logo" href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M7 3h10l-2 18H9z"/><path d="M8 8h8M8.6 13h6.8"/></svg></i><span>아크릴 수출</span></a>
+ <nav class="snav" id="snav">
+  <a href="#home" data-r="home" title="홈" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></a><a href="#mine" data-r="mine" title="내 담당 바이어" aria-label="내 담당 바이어"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>내 담당 바이어</span></a>
+  <div class="sg">내부 데이터</div><a href="#sales" data-r="sales" title="판매 실적" aria-label="판매 실적"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>판매 실적</span></a><a href="#customers" data-r="customers" title="고객사별 판매" aria-label="고객사별 판매"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg><span>고객사별 판매</span></a>
+  <div class="sg">외부 시장</div><a href="#price" data-r="price" title="경쟁사 가격" aria-label="경쟁사 가격"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg><span>경쟁사 가격</span></a><a href="#buyers" data-r="buyers" title="국가·바이어" aria-label="국가·바이어"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>국가·바이어</span></a><a href="#market" data-r="market" title="시장 흐름" aria-label="시장 흐름"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg><span>시장 흐름</span></a><a href="#material" data-r="material" title="원료 시세" aria-label="원료 시세"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg><span>원료 시세</span></a>
+ </nav>
+ <div class="sfoot"><div class="asof">통관 자료 기준<b id="asof">2026-10-31</b><span>모든 수치는 시연용 가상 데이터</span></div><a href="#data" data-r="data" title="데이터 관리" aria-label="데이터 관리"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg><span>데이터 관리</span></a></div>
+</aside>
+<div class="mainw">
+<header class="top">
+ <div class="bar" id="ctxbar"><div class="ctx" id="ctx"></div></div>
+ <div class="tools">
+   <div style="position:relative"><button class="icb" id="qbtn" aria-label="국가·바이어 검색"><svg><use href="#i-search"/></svg></button><div class="pop" id="qpop" hidden><div class="qbox"><svg><use href="#i-search"/></svg><input id="q" type="text" placeholder="국가나 바이어 이름" autocomplete="off" aria-label="국가나 바이어 이름"></div><div id="qres"><p class="empty" style="padding:14px">이름을 입력하면 바로 찾습니다</p></div></div></div>
+   <div style="position:relative"><button class="icb" id="bell" aria-label="확인할 변화"><svg><use href="#i-bell"/></svg><span class="dotr"></span></button><div class="pop" id="bellpop" hidden></div></div>
+   <span class="me" title="해외영업팀 · 시연 계정">해</span>
+  </div>
+</header>
+<main class="view" id="view"><p class="empty">화면을 준비하고 있습니다.</p></main>
+</div>
+</div>
+<button class="fab" id="fab" aria-label="데이터 도우미 열기"><svg><use href="#i-spark"/></svg>물어보기</button>
+<section class="chat off" id="chat" aria-label="데이터 도우미">
+ <div class="chd"><div><b>데이터 도우미</b><small>통관 자료와 판매 실적으로 계산해 답합니다 · 시연용</small></div><button class="icb" id="chx" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div>
+ <div class="msgs" id="msgs"></div>
+ <div class="sugg" id="sugg"></div>
+ <form class="cin" id="cin"><input id="cq" placeholder="질문을 입력하세요" autocomplete="off" aria-label="질문"><button type="submit" aria-label="보내기"><svg><use href="#i-send"/></svg></button></form>
+</section>
+<div class="upm" id="upm" hidden><div class="upbg" data-act="closeUp"></div><section class="upc" role="dialog" aria-modal="true" aria-labelledby="upt"><div class="ch"><div><h2 id="upt">ERP 엑셀 올리기</h2><p>내려받은 판매 엑셀을 올리면 판매 실적과 고객사별 판매에 반영됩니다</p></div><div class="cr"><button class="icb" data-act="closeUp" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div></div><div class="cb"><label class="f" style="margin-bottom:12px">원천<select class="in" id="upk2"><option value="erp1">국내 ERP · 더존 iU (해외영업팀)</option><option value="erp2">인니 ERP · SystemEver (인니 법인)</option></select></label><label class="drop" id="drop2" for="upf2"><b>엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b><br><span class="note" style="margin:0">xls, xlsx, csv</span></label><input id="upf2" type="file" accept=".xls,.xlsx,.csv" hidden><div id="uplog2"></div><p class="note">원천별 기준일과 전체 반영 기록은 데이터 관리에서 봅니다.</p></div></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+/* ---------- 도구 ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('ko-KR');
+const tn=kg=>!isFinite(kg)?'—':kg>=1e5?nf.format(Math.round(kg/1000))+'t':kg>=1000?(kg/1000).toFixed(1)+'t':nf.format(Math.round(kg))+'kg';
+const usd=v=>!isFinite(v)?'—':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+nf.format(Math.round(v/1e3))+'K':'$'+Math.round(v);
+const pr=v=>v==null||!isFinite(v)?'—':v.toFixed(2);
+const sg=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+const pc=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1)+'%';
+const sh=v=>!isFinite(v)?'—':(v*100).toFixed(1)+'%';
+const dlt=v=>!isFinite(v)?'':`<span class="dl ${Math.abs(v)<.0005?'nt':v>0?'up':'dn'}">${v>0?'+':v<0?'−':''}${Math.abs(v*100).toFixed(1)}%</span>`;
+const ic=id=>`<svg><use href="#i-${id}"/></svg>`;
+const MORE=`<span class="more" aria-hidden="true"><svg><use href="#i-more"/></svg></span>`;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261202);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('복사했습니다. 엑셀이나 메일에 붙여 넣으세요.')}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했습니다.')}catch(_){toast('복사하지 못했습니다.')}a.remove()}}
+
+/* ---------- 가상 데이터 ---------- */
+const MONTHS=[];for(let y=2025;y<=2026;y++)for(let m=1;m<=12;m++){if(y===2026&&m>10)break;MONTHS.push({y,m,l:String(y).slice(2)+'.'+String(m).padStart(2,'0')})}
+const N=MONTHS.length,LAST=N-1,LAB=MONTHS.map(m=>m.l);
+const ml=i=>`${MONTHS[i].y}년 ${MONTHS[i].m}월`;
+const AN=[],BR=[],ASF=[],YB=[];
+for(let i=0;i<N;i++){AN.push(1340+120*Math.sin(i/3.1)+i*7+(R()-.5)*50);BR.push(77+6*Math.sin(i/2.7+1)-i*.18+(R()-.5)*3)}
+for(let i=0;i<N;i++){ASF.push(.82*AN[Math.max(0,i-1)]+1060+(R()-.5)*30);YB.push(ASF[i]/1000+.95)}
+// 코드, 지도번호, 이름, 영문, 월 수입량(t), 월 증감, 인니 비중, Kahatex, 당사, Kahatex 변화, 당사 변화, 단가 보정, CIF 비율, 도시, 국번, 시작 월, 해외영업팀 담당 비율
+const CRAW=[
+['KE',404,'케냐','KENYA',1100,.004,.62,.33,.19,.001,-.001,0,.05,['Nairobi','Mombasa','Thika','Eldoret'],'+254',0,.8],
+['ET',231,'에티오피아','ETHIOPIA',650,.018,.70,.36,.14,.001,.001,-.02,.08,['Addis','Hawassa','Adama','Mekelle'],'+251',0,.75],
+['TZ',834,'탄자니아','TANZANIA',320,.006,.58,.22,.20,0,.001,0,.05,['Dar','Arusha','Mwanza'],'+255',0,.65],
+['UG',800,'우간다','UGANDA',230,.008,.55,.20,.17,.001,0,0,0,['Kampala','Jinja','Mbale'],'+256',0,.6],
+['PK',586,'파키스탄','PAKISTAN',600,-.012,.35,.12,.14,-.001,-.002,-.04,.15,['Karachi','Lahore','Faisalabad'],'+92',0,.7],
+['BD',50,'방글라데시','BANGLADESH',820,.012,.40,.13,.15,0,.002,-.03,.3,['Dhaka','Chittagong','Gazipur','Narayanganj'],'+880',0,.45],
+['EG',818,'이집트','EGYPT',430,0,.38,.15,.08,.001,0,.02,.4,['Cairo','Alexandria','Mahalla'],'+20',0,.55],
+['MX',484,'멕시코','MEXICO',300,.006,.45,.30,.04,.001,.001,.12,.7,['Puebla','Aguascalientes','Monterrey'],'+52',0,.85],
+['BR',76,'브라질','BRAZIL',380,.003,.30,.12,.10,0,0,.10,.8,['Sao Paulo','Americana','Blumenau'],'+55',0,.8],
+['PE',604,'페루','PERU',190,.01,.42,.18,.12,0,.001,.08,.6,['Lima','Arequipa'],'+51',0,.85],
+['TR',792,'튀르키예','TURKIYE',480,-.015,.25,.08,.10,0,-.002,.05,.2,['Istanbul','Bursa','Denizli'],'+90',0,.35],
+['ZA',710,'남아프리카공화국','SOUTH AFRICA',240,0,.50,.20,.16,0,0,.04,.5,['Durban','Cape Town','Johannesburg'],'+27',0,.6],
+['KR',410,'한국','KOREA',300,-.004,.55,.05,.38,0,-.001,.15,.9,['Daegu','Seoul','Busan'],'+82',0,.05],
+['MA',504,'모로코','MOROCCO',150,.012,.35,.15,.06,.001,.002,.06,.5,['Casablanca','Tangier','Fez'],'+212',0,.5],
+['NG',566,'나이지리아','NIGERIA',260,.03,.45,.25,.10,.002,.003,.03,.3,['Lagos','Kano','Aba'],'+234',12,.3]];
+const C=CRAW.map(a=>({k:a[0],id:a[1],nm:a[2],en:a[3],t:a[4],g:a[5],ids:a[6],kah:a[7],han:a[8],kd:a[9],hd:a[10],adj:a[11],cif:a[12],cities:a[13],tel:a[14],st:a[15],hq:a[16]}));
+const CID=new Map(C.map((c,i)=>[c.id,i]));
+const CEN=new Map(C.map((c,i)=>[c.en,i]));[['TURKEY',10],['REPUBLIC OF KOREA',12],['SOUTH KOREA',12],['KOREA, REPUBLIC OF',12],['UNITED REPUBLIC OF TANZANIA',2],['TÜRKIYE',10]].forEach(([a,b])=>CEN.set(a,b));
+const ORG=[['CN',156,'중국'],['TR',792,'튀르키예'],['IN',356,'인도'],['TH',764,'태국']];
+// 수출 업체: 당사, 경쟁사 셋(Kahatex 실명, B·C는 가상), 그 밖의 인니 업체
+const EX={H:'당사',K:'Kahatex',X:'인니 방적사 B',Y:'인니 방적사 C',Z:'인니 방적사 D',W:'인니 방적사 E',O:'기타 인니 업체',R:'그 밖의 업체'};
+const COMP=['K','X','Y','Z','W'];const clsOf=e=>e==='H'?'h':e==='O'||e==='R'?'o':(['k','x','y'][st.cps.indexOf(e)]||'o');
+const CHN={HQ:'해외영업팀',ID:'인니 법인'};
+const SUF=['Knitwear Ltd','Spinning Mills','Textile Industries','Yarn Traders','Hosiery Co.','Fabrics Ltd','Knitting Works','Garments PLC','Acrylic Trading'];
+const PREF=['B','K','H','K','H','B','O','K','H'];
+const B=[];
+C.forEach((c,ci)=>{const n=Math.min(9,5+Math.floor(c.t/250));const used=new Set();for(let j=0;j<n;j++){let nm;do{nm=c.cities[Math.floor(R()*c.cities.length)]+' '+SUF[Math.floor(R()*SUF.length)]}while(used.has(nm));used.add(nm);
+ const slug=nm.toLowerCase().replace(/[^a-z]+/g,'');const d=()=>Math.floor(R()*10);
+ B.push({id:B.length,c:ci,nm,key:nm.toUpperCase(),pref:PREF[j],w:Math.pow(1/(j+1),1.05)*(.7+.6*R()),ch:R()<c.hq?'HQ':'ID',adj:(R()-.5)*.08,em:`sales@${slug}.example`,tel:`${c.tel} ${d()}${d()}${d()} ${d()}${d()}${d()} ${d()}${d()}${d()}`})}});
+const AFF={K:{K:1,H:.05,X:.3,Y:.2,Z:.15,W:.1,O:.1},H:{K:.05,H:1,X:.05,Y:.1,Z:.05,W:.05,O:.1},B:{K:.6,H:.6,X:.4,Y:.3,Z:.3,W:.2,O:.2},O:{K:.1,H:.1,X:.6,Y:.5,Z:.5,W:.5,O:1},'?':{K:.3,H:.3,X:.3,Y:.3,Z:.3,W:.3,O:.3}};
+const REC=[],SERS=new Set();const NONID=C.map(()=>ORG.map(()=>Array(N).fill(0)));
+const CONT=[16000,18000,20000,22000,25000];
+function pickBuyer(ci,e){const L=B.filter(b=>b.c===ci);let s=0;const ws=L.map(b=>{const w=b.w*AFF[b.pref][e];s+=w;return w});let r=R()*s;for(let j=0;j<L.length;j++){r-=ws[j];if(r<=0)return L[j]}return L[0]}
+function addRec(o){o.usd=o.kg*o.p;o.ser=o.ser||('SIM'+String(REC.length).padStart(6,'0'));SERS.add(o.ser);REC.push(o)}
+const GD={K:[.25,.8],H:[.15,.7],X:[.4,.88],Y:[.18,.72],Z:[.3,.82],W:[.35,.85],O:[.45,.9]};
+C.forEach((c,ci)=>{const org=c.k==='TR'?[.6,0,.3,.1]:c.k==='KR'?[.7,0,0,.3]:[.45,.25,.2,.1];
+ for(let i=c.st;i<N;i++){const ramp=c.st?Math.min(1,(i-c.st+1)/4):1;
+  const tot=c.t*1000*(1+c.g*i)*(1+.08*Math.sin((i+ci)/1.9))*(.9+.2*R())*ramp;
+  const ks=Math.max(.01,c.kah+c.kd*i),hs=Math.max(.01,c.han+c.hd*i),os=Math.max(0,c.ids-ks-hs);
+  const pz=ci%3!==1?1:0,pw=ci%2===0?1:0;const xs=os*(.3+.06*Math.sin(i/5+ci)),ys=os*(.22-.05*Math.sin(i/6+ci*2)),zs=os*.16*pz*(1+.3*Math.sin(i/4+ci)),ws=os*.12*pw,rest=Math.max(0,os-xs-ys-zs-ws);
+  ORG.forEach((o,oi)=>{NONID[ci][oi][i]=tot*(1-c.ids)*org[oi]});
+  [['K',ks],['H',hs],['X',xs],['Y',ys],['Z',zs],['W',ws],['O',rest]].forEach(([e,s])=>{let rem=tot*s;while(rem>9000){const k=Math.min(rem,CONT[Math.floor(R()*5)]*(1+Math.floor(R()*3)));rem-=k;const b=pickBuyer(ci,e);
+    const gr=R();const g=gr<GD[e][0]?0:gr<GD[e][1]?1:2;
+    const ea={K:-.03+.04*Math.sin(i/3.5+ci),H:.02,X:-.06+.03*Math.sin(i/4+ci*1.3),Y:.03+.02*Math.sin(i/3+ci),Z:-.04+.03*Math.sin(i/4.5+ci),W:-.01,O:-.09}[e];const t=R()<c.cif?(R()<.8?'CIF':'CFR'):'FOB';
+    const p=YB[i]+c.adj+ea+b.adj+[-.22,0,.24][g]+(R()-.5)*.05+(t==='FOB'?0:.16+R()*.06);
+    addRec({i,d:1+Math.floor(R()*28),c:ci,e,b:b.id,kg:Math.round(k),p:+p.toFixed(4),t,ch:e==='H'?(R()<.85?b.ch:(b.ch==='HQ'?'ID':'HQ')):null})}});
+  if(R()<.06){const e=R()<.5?'K':'H';const b=pickBuyer(ci,e);addRec({i,d:1+Math.floor(R()*28),c:ci,e,b:b.id,kg:20+Math.round(R()*70),p:+(YB[i]+.45).toFixed(4),t:'FOB',ch:e==='H'?b.ch:null})}}});
+const SRC=[
+ {k:'cb',nm:'크로스보더',grp:'외부',who:'해외영업팀',what:'인도네시아 수출 통관 건별 자료',how:'엑셀 업로드 · API 문의 중',asof:'2026-10-31',upd:'2026-12-01',st:'정상'},
+ {k:'ccf',nm:'CCFGroup',grp:'외부',who:'인니 법인',what:'아크릴 원료와 단섬유 시세',how:'수기 입력 · 활용 방식 확인 예정',asof:'2026-11-28',upd:'2026-12-01',st:'확인 필요'},
+ {k:'idc',nm:'인도네시아 세관',grp:'외부',who:'인니 법인',what:'인도네시아 수출입 신고',how:'연결 방식 확인 예정',asof:'—',upd:'—',st:'미연결'},
+ {k:'thc',nm:'태국 세관',grp:'외부',who:'인니 법인',what:'태국 수입 신고',how:'연결 방식 확인 예정',asof:'—',upd:'—',st:'미연결'},
+ {k:'erp1',nm:'국내 ERP · 더존 iU',grp:'내부',who:'해외영업팀',what:'품목별 손익, 수출오더별 매출',how:'엑셀 업로드',asof:'2026-10-31',upd:'2026-11-17',st:'정상'},
+ {k:'erp2',nm:'인니 ERP · SystemEver',grp:'내부',who:'인니 법인',what:'국가별 판매, 원료 구매가',how:'엑셀 업로드',asof:'2026-10-31',upd:'2026-11-26',st:'정상'}];
+const LOG=[{d:'2026-12-01 14:20',s:'크로스보더',m:'인도네시아 수출 10월분 반영 (예시 기록)'},{d:'2026-11-26 10:05',s:'인니 ERP',m:'국가별 판매 10월 마감분 반영 (예시 기록)'},{d:'2026-11-17 16:40',s:'국내 ERP',m:'품목별 손익 조회 엑셀 반영 (예시 기록)'}];
+
+/* ---------- 상태와 집계 ---------- */
+const st={per:6,terms:'FOB',cps:['K'],gc:0,pc:0,bc:0,btab:'all',noS:true,fm:'exp',fe:'all',fc:0,sc:0,bands:[0,0],adj:true,offer:{c:0,t:'FOB',p:3.10},cuCh:'all',cuC:-1,cuSort:'kg',chat:[],grp:'ex',acc:null,pins:[]};
+st.bands=[+(YB[LAST]-.12).toFixed(2),+(YB[LAST]+.13).toFixed(2)];
+const big=r=>r.kg>=1000;
+// 기본 내 담당 바이어: 당사 물량 상위 세 곳
+{const m=new Map();REC.filter(r=>r.e==='H'&&big(r)&&r.i>LAST-12).forEach(r=>m.set(r.b,(m.get(r.b)||0)+r.kg));const top=ci=>[...m].filter(x=>B[x[0]].c===ci).sort((a,b)=>b[1]-a[1])[0]?.[0];st.pins=[top(0),top(1),top(5)].filter(x=>x!=null);st.acc=st.pins[0]}
+try{const s=JSON.parse(localStorage.getItem('acr-plat')||'{}');if(s.per)st.per=s.per;if(Array.isArray(s.cps)&&s.cps.length)st.cps=s.cps.filter(e=>COMP.includes(e)).slice(0,3);if(!st.cps.length)st.cps=['K'];if(C[s.gc])st.gc=s.gc;if(Array.isArray(s.pins))st.pins=s.pins.filter(id=>B[id]);if(B[s.acc])st.acc=s.acc}catch(e){}
+const save=()=>{try{localStorage.setItem('acr-plat',JSON.stringify({per:st.per,cps:st.cps,gc:st.gc,pins:st.pins,acc:st.acc}))}catch(e){}};
+const W0=()=>N-Math.min(st.per,N);
+const inW=r=>r.i>=W0();
+const tOk=t=>r=>t==='all'||(t==='FOB'?r.t==='FOB':r.t!=='FOB');
+const ctxAll=()=>['home','mine','account','market','material'].includes(typeof cur==='string'?cur:'home');
+const cpList=()=>ctxAll()?COMP:st.cps;
+const isCp=r=>cpList().includes(r.e);
+const cpN=()=>ctxAll()?'경쟁사':st.cps.length===1?EX[st.cps[0]]:`비교 업체 ${st.cps.length}곳`;
+function sum(rs){let kg=0,u=0;for(const r of rs){kg+=r.kg;u+=r.usd}return{kg,usd:u,p:kg?u/kg:NaN,n:rs.length}}
+function monthly(rs){const kg=Array(N).fill(0),u=Array(N).fill(0);for(const r of rs){kg[r.i]+=r.kg;u[r.i]+=r.usd}return{kg,usd:u,p:kg.map((k,i)=>k?u[i]/k:null)}}
+function total(ci,a,b){let s=0;for(const r of REC)if(r.c===ci&&r.i>=a&&r.i<=b&&big(r))s+=r.kg;for(const arr of NONID[ci])for(let i=a;i<=b;i++)s+=arr[i];return s}
+const fobP=r=>r.t==='FOB'?r.p:r.p-.18;
+const perLbl=()=>st.per>=N?'전체 기간':st.per===12?'최근 1년':`최근 ${st.per}개월`;
+const winLbl=()=>`${MONTHS[W0()].l} ~ ${MONTHS[LAST].l}`;
+const dstr=(i,d)=>`${MONTHS[i].y}-${String(MONTHS[i].m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const avatar=(b,lg)=>{const w=b.nm.split(' ');return`<span class="av${lg?' lg':''}">${esc((w[0][0]+(w[1]?w[1][0]:'')).toUpperCase())}</span>`};
+const etag=e=>`<span class="tag ${e==='H'?'b':e==='O'?'n':'k'}">${EX[e]}</span>`;
+
+/* ---------- 차트 ---------- */
+const legend=ser=>`<div class="lg">${ser.map(s=>`<span><i class="sw ${s.c}"></i>${esc(s.nm)}</span>`).join('')}</div>`;
+function hover(s,tip,geo,lab,ser,fmt){
+ s.addEventListener('pointermove',e=>{const g=geo();if(!g)return;const bx=s.getBoundingClientRect();let i=Math.round((e.clientX-bx.left-g.x0)/g.dx);i=Math.max(0,Math.min(lab.length-1,i));
+  const gl=s.querySelector('.guide');if(gl){gl.setAttribute('x1',g.x(i));gl.setAttribute('x2',g.x(i));gl.setAttribute('visibility','visible')}
+  tip.hidden=false;tip.innerHTML=`<b>${esc(lab[i])}</b>`+ser.map(se=>`<div><i class="sw ${se.c}"></i>${esc(se.nm)}<span>${se.v[i]==null||!isFinite(se.v[i])?'—':esc(fmt(se.v[i]))}</span></div>`).join('');
+  const tx=g.x(i);tip.style.left=(tx>g.W-200?tx-tip.offsetWidth-12:tx+12)+'px';tip.style.top='4px'});
+ s.addEventListener('pointerleave',()=>{tip.hidden=true;const gl=s.querySelector('.guide');if(gl)gl.setAttribute('visibility','hidden')})}
+function line(host,{lab,ser,fmt=v=>v.toFixed(2),h=260,zero=false,area=false}){
+ if(!host)return;host.classList.add('fig');host.style.minHeight=h+'px';host.innerHTML='<svg></svg><div class="tip" hidden></div>';
+ const s=host.firstChild,tip=host.lastChild;let G=null;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:10,t:10,b:24};
+  const vals=ser.flatMap(x=>x.v).filter(v=>v!=null&&isFinite(v));
+  if(!vals.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">해당 조건의 자료가 없습니다</text>`;G=null;return}
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.15||Math.abs(hi)*.05||1;lo=zero?0:lo-pad;hi=hi+pad;
+  const n=lab.length,dx=n>1?(W-m.l-m.r)/(n-1):0,x=i=>m.l+i*dx,y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo);
+  let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${m.l-10}" y="${y(v)+4}" text-anchor="end" class="ax">${esc(fmt(v))}</text>`}
+  const step=Math.max(1,Math.ceil(n/(W<520?4:8)));lab.forEach((l,i)=>{if(i%step===0)g+=`<text x="${x(i)}" y="${H-5}" text-anchor="middle" class="ax">${esc(l)}</text>`});
+  for(const se of ser){let d='',pen=false,li=-1,fi=-1;se.v.forEach((v,i)=>{if(v==null||!isFinite(v)){pen=false;return}if(fi<0)fi=i;d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true;li=i});
+   if(area&&se.c==='h'&&fi>=0)g+=`<path d="${d}L${x(li)},${y(lo)}L${x(fi)},${y(lo)}Z" fill="url(#ga)"/>`;
+   g+=`<path d="${d}" class="ln ${se.c}"/>`;if(li>=0)g+=`<circle cx="${x(li)}" cy="${y(se.v[li])}" r="3.5" class="dot ${se.c}" stroke="var(--panel)" stroke-width="2"/>`}
+  g+=`<line class="guide" visibility="hidden" y1="${m.t}" y2="${H-m.b}" x1="0" x2="0"/>`;s.innerHTML=g;G={x,x0:m.l,dx:dx||1,W}};
+ hover(s,tip,()=>G,lab,ser,fmt);const ro=new ResizeObserver(draw);ro.observe(s);draw()}
+function cols(host,{lab,ser,fmt=tn,h=220,stack=true,solid=false}){
+ if(!host)return;host.classList.add('fig');host.style.minHeight=h+'px';host.innerHTML='<svg></svg><div class="tip" hidden></div>';
+ const s=host.firstChild,tip=host.lastChild;let G=null;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:6,t:10,b:24};const n=lab.length;
+  const tots=lab.map((_,i)=>stack?ser.reduce((a,se)=>a+(se.v[i]||0),0):Math.max(...ser.map(se=>se.v[i]||0)));const hi=(Math.max(...tots)||1)*1.08;
+  const bw=(W-m.l-m.r)/n,x=i=>m.l+bw*i+bw/2,y=v=>m.t+(hi-v)*(H-m.t-m.b)/hi;
+  let g='';for(let k=0;k<=3;k++){const v=hi*k/3;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${m.l-10}" y="${y(v)+4}" text-anchor="end" class="ax">${esc(fmt(v))}</text>`}
+  const step=Math.max(1,Math.ceil(n/(W<520?4:8)));const gw=Math.min(bw*.72,stack?30:44);
+  lab.forEach((l,i)=>{let acc=0;const cur=solid||i===n-1?' cur':'';
+   ser.forEach((se,k)=>{const v=se.v[i]||0;if(v<=0)return;if(stack){const y1=y(acc+v);g+=`<rect class="bar ${se.c}${cur}" x="${(x(i)-gw/2).toFixed(1)}" width="${gw.toFixed(1)}" y="${y1.toFixed(1)}" height="${Math.max(.5,y(acc)-y1-1.5).toFixed(1)}" rx="4"/>`;acc+=v}
+    else{const w1=gw/ser.length-2;g+=`<rect class="bar ${se.c}${cur}" x="${(x(i)-gw/2+k*(w1+2)).toFixed(1)}" width="${w1.toFixed(1)}" y="${y(v).toFixed(1)}" height="${Math.max(.5,y(0)-y(v)).toFixed(1)}" rx="3"/>`}});
+   if(i%step===0)g+=`<text x="${x(i)}" y="${H-5}" text-anchor="middle" class="ax">${esc(l)}</text>`});
+  g+=`<line class="guide" visibility="hidden" y1="${m.t}" y2="${H-m.b}" x1="0" x2="0"/>`;s.innerHTML=g;G={x,x0:m.l+bw/2,dx:bw,W}};
+ hover(s,tip,()=>G,lab,ser,fmt);const ro=new ResizeObserver(draw);ro.observe(s);draw()}
+function spark(v,c='h',w=92,h=30){const vals=v.filter(x=>x!=null&&isFinite(x));if(vals.length<2)return'';const lo=Math.min(...vals),hi=Math.max(...vals);const n=v.length;let d='',pen=false,lx=0,ly=0;v.forEach((x,i)=>{if(x==null||!isFinite(x)){pen=false;return}lx=(i*(w-6)/(n-1)+3);ly=(h-4-(x-lo)/((hi-lo)||1)*(h-8));d+=(pen?'L':'M')+lx.toFixed(1)+','+ly.toFixed(1);pen=true});return`<svg width="${w}" height="${h}" style="flex:none"><path d="${d}" class="ln ${c}" style="stroke-width:1.7"/><circle cx="${lx}" cy="${ly}" r="2.6" class="dot ${c}"/></svg>`}
+function dots(v,c='h',w=110,h=34){const n=v.length,mx=Math.max(...v)||1,rows=6,cw=w/n,r=Math.min(cw*.32,2.6);let g='';v.forEach((x,i)=>{const k=Math.max(1,Math.round(x/mx*rows));for(let j=0;j<k;j++){g+=`<circle cx="${(i*cw+cw/2).toFixed(1)}" cy="${(h-3-j*(h-6)/(rows-1)).toFixed(1)}" r="${r.toFixed(1)}" fill="var(--${i===n-1?(c==='h'?'blue':'k'):(c==='h'?'blue2':'k2')})"/>`}});return`<svg width="${w}" height="${h}" style="flex:none">${g}</svg>`}
+
+/* ---------- 화면 조각 ---------- */
+const PERS=[[3,'최근 3개월'],[6,'최근 6개월'],[12,'최근 1년'],[22,'전체']];
+const perSel=()=>`<label class="chipd">기간<select data-ch="per" aria-label="기간">${PERS.map(([v,l])=>`<option value="${v}"${st.per===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
+const cpSel=()=>'';
+const termSel=()=>`<label class="chipd">거래조건<select data-ch="terms" aria-label="거래조건"><option value="FOB"${st.terms==='FOB'?' selected':''}>FOB</option><option value="CIF"${st.terms==='CIF'?' selected':''}>CIF·CFR</option><option value="all"${st.terms==='all'?' selected':''}>전체</option></select></label>`;
+const cSel=(ch,sel,all)=>`<label class="chipd">국가<select data-ch="${ch}" aria-label="국가">${all?`<option value="-1"${sel<0?' selected':''}>전체</option>`:''}${C.map((c,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(c.nm)}</option>`).join('')}</select></label>`;
+const head=(t,p,act='')=>`<div class="ph"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div><div class="act">${act}</div></div>`;
+const card=(t,body,{r='',sub='',flush=false,cls=''}={})=>`<section class="card ${cls}">${t?`<div class="ch"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><div class="cr">${r||MORE}</div></div>`:''}<div class="cb${flush?' flush':''}">${body}</div></section>`;
+const kpi=(l,v,s,viz='')=>`<section class="card kpi"><div class="kh"><span>${l}</span>${MORE}</div><div class="kv">${v}</div><div class="kf"><div class="ks">${s}</div>${viz}</div></section>`;
+const stTag=s=>`<span class="tag ${s==='정상'?'g':s==='확인 필요'?'a':'n'}"><i></i>${esc(s)}</span>`;
+const cpSeries=(fn,lbl='')=>cpList().map(e=>({nm:EX[e]+lbl,c:clsOf(e),v:fn(e)}));
+
+/* ---------- 알림 ---------- */
+function alerts(filterIds){const out=[];
+ C.forEach((c,ci)=>cpList().forEach(e=>{const rs=REC.filter(r=>r.c===ci&&r.e===e&&r.t==='FOB'&&big(r));const m=monthly(rs).p;const now=m[LAST];const prev=[m[LAST-1],m[LAST-2],m[LAST-3]].filter(v=>v!=null);if(now==null||prev.length<2)return;const pv=prev.reduce((a,b)=>a+b,0)/prev.length;const d=now/pv-1;if(Math.abs(d)>=.03)out.push({w:Math.abs(d),k:'p',ci,go:'price',t:`${c.nm} ${EX[e]} 단가 ${pc(d)}`,s:`${MONTHS[LAST].m}월 FOB ${pr(now)}달러, 직전 3개월 평균 대비`})}));
+ B.forEach(b=>{const rs=REC.filter(r=>r.b===b.id&&big(r));const hOld=rs.some(r=>r.e==='H'&&r.i>=LAST-11&&r.i<=LAST-6),hNew=rs.some(r=>r.e==='H'&&r.i>LAST-6),cNew=rs.filter(r=>COMP.includes(r.e)&&r.i>LAST-6);
+  if(hOld&&!hNew&&cNew.length){const who=[...new Set(cNew.map(r=>EX[r.e]))].join('·');out.push({w:.5,k:'m',ci:b.c,go:'account',b:b.id,t:`${b.nm} 이탈`,s:`${C[b.c].nm} · 최근 6개월 ${who}에서만 구매`})}
+  cpList().forEach(e=>{const f=rs.filter(r=>r.e===e).reduce((a,r)=>Math.min(a,r.i),99);if(f>LAST-3&&f<99)out.push({w:.35,k:'n',ci:b.c,go:'account',b:b.id,t:`${b.nm} 신규`,s:`${C[b.c].nm} · ${MONTHS[f].m}월 ${EX[e]} 첫 거래`})})});
+ let L=out.sort((a,b)=>b.w-a.w);if(filterIds)L=L.filter(a=>filterIds.includes(a.b));return L.slice(0,6)}
+const AK={p:'var(--amb)',m:'var(--red)',n:'var(--blue)'};
+const alertList=al=>al.length?`<ul class="alist">${al.map(a=>`<li><span class="ai" style="background:${AK[a.k]}"></span><div class="t">${esc(a.t)}<small>${esc(a.s)}</small></div><a href="#${a.go}" data-act="goto" data-go="${a.go}" data-c="${a.ci}" data-b="${a.b??''}">보기</a></li>`).join('')}</ul>`:'<p class="empty">새로 확인할 변화가 없습니다.</p>';
+
+/* ---------- 바이어 요약 ---------- */
+function accStat(id){const rs=REC.filter(r=>r.b===id&&big(r));const w=rs.filter(inW);const H=sum(w.filter(r=>r.e==='H')),CP=sum(w.filter(isCp)),T=sum(w);const last=rs.reduce((a,r)=>r.i*40+r.d>a.i*40+a.d?r:a,{i:-1,d:0});const lastH=rs.filter(r=>r.e==='H').reduce((a,r)=>r.i*40+r.d>a.i*40+a.d?r:a,{i:-1,d:0});
+ const stt=lastH.i<0?'미거래':LAST-lastH.i>=3?'이탈 위험':'거래 중';return{rs,H,CP,T,last,lastH,stt}}
+const STC={'거래 중':'g','이탈 위험':'r','미거래':'n'};
+function searchHTML(raw,pin){const q=raw.trim().toUpperCase();if(!q)return'';const cs=C.map((c,i)=>({c,i})).filter(o=>o.c.nm.includes(raw.trim())||o.c.en.includes(q)).slice(0,3);
+ const bs=B.filter(b=>b.key.includes(q)||C[b.c].nm.includes(raw.trim())||C[b.c].en.includes(q)).slice(0,8);
+ return(cs.map(o=>`<button class="it" data-act="goto" data-go="buyers" data-c="${o.i}" data-b=""><span>${esc(o.c.nm)} 바이어 전체</span><small>국가</small></button>`).join('')+bs.map(b=>`<button class="it" data-act="${pin?'pinadd':'acc'}" data-v="${b.id}"><span class="cell" style="min-width:0;gap:9px">${avatar(b)}<span>${esc(b.nm)}</span></span><small>${pin?(st.pins.includes(b.id)?'이미 추가됨':esc(C[b.c].nm)+' · 추가'):esc(C[b.c].nm)}</small></button>`).join(''))||'<p class="empty" style="padding:14px">검색 결과가 없습니다</p>'}
+
+/* ---------- 홈 ---------- */
+function rHome(v){
+ const mk=(f,i)=>sum(REC.filter(r=>f(r)&&r.i===i&&big(r)));const isH=r=>r.e==='H';const h1=mk(isH,LAST),h0=mk(isH,LAST-1),k1=mk(isCp,LAST),k0=mk(isCp,LAST-1);
+ const w=REC.filter(r=>inW(r)&&big(r));const hf=sum(w.filter(r=>r.e==='H'&&r.t==='FOB')),kf=sum(w.filter(r=>isCp(r)&&r.t==='FOB'));const tw=sum(w).kg,hs=sum(w.filter(isH)).kg/tw,ks=sum(w.filter(isCp)).kg/tw;
+ const mH=monthly(REC.filter(r=>r.e==='H'&&big(r))),mK=monthly(REC.filter(r=>isCp(r)&&big(r)));
+ const shareM=mH.kg.map((x,i)=>x/REC.filter(r=>r.i===i&&big(r)).reduce((s,r)=>s+r.kg,0));
+ const pins=st.pins.filter(id=>B[id]);const al=alerts();const myAl=alerts(pins);const showAll=st.alw==='all'||(!st.alw&&!myAl.length);
+ const pinCards=pins.map(id=>{const b=B[id],a=accStat(id);const sH=a.T.kg?a.H.kg/a.T.kg:0,sC=a.T.kg?a.CP.kg/a.T.kg:0;
+  return`<button class="acard" data-act="acc" data-v="${id}"><div class="ah">${avatar(b)}<div><b>${esc(b.nm)}</b><span>${esc(C[b.c].nm)} · ${CHN[b.ch]}</span></div><span class="tag ${STC[a.stt]}"><i></i>${a.stt}</span></div>
+  <div class="am"><div><span>당사</span><b>${tn(a.H.kg)}</b></div><div><span>${esc(cpN())}</span><b>${tn(a.CP.kg)}</b></div><div><span>최근 출하</span><b>${a.last.i<0?'—':dstr(a.last.i,a.last.d).slice(2)}</b></div></div>
+  <div class="track"><i class="h" style="width:${(sH*100).toFixed(1)}%"></i><i class="k" style="width:${(sC*100).toFixed(1)}%"></i></div></button>`}).join('');
+ v.innerHTML=`<section class="hero"><div class="hl"><h1>안녕하세요, 해외영업팀</h1><p>담당 바이어을 찾아 경쟁사 출하 흐름과 단가를 바로 확인하세요.</p></div>
+ <div class="hsearch"><svg><use href="#i-search"/></svg><input id="hq" type="text" placeholder="바이어나 국가 이름으로 검색 · 예: Nairobi, 케냐" autocomplete="off" aria-label="바이어 검색"><div class="pop" id="hqpop" hidden></div></div>
+ <div class="pins"><div class="pt"><b>내 담당 바이어</b><span>${pins.length}곳 · 물량은 ${perLbl()}</span><a class="btn sm" href="#mine" style="margin-left:auto">전체 비교 ${ic('arrow')}</a></div><div class="pgrid">${pinCards||'<p class="empty">고정한 바이어이 없습니다. 위에서 검색해 보세요.</p>'}</div></div></section>`+
+ `<div class="sec"><h2>공통 현황</h2><span>${perLbl()} · ${winLbl()} · 통관 자료 ${ml(LAST)}까지</span><div class="act">${perSel()}</div></div>`+
+ `<div class="grid g4">${kpi(`당사 수출 · ${MONTHS[LAST].m}월`,tn(h1.kg),`${dlt(h1.kg/h0.kg-1)} 전월 대비`,dots(mH.kg.slice(LAST-11),'h'))}${kpi(`${esc(cpN())} 수출 · ${MONTHS[LAST].m}월`,tn(k1.kg),`${dlt(k1.kg/k0.kg-1)} 전월 대비`,dots(mK.kg.slice(LAST-11),'k'))}${kpi(`평균 단가 차이 · 당사 − ${esc(cpN())}`,sg(hf.p-kf.p)+'<small>달러/kg</small>',`FOB · 당사 ${pr(hf.p)} / ${esc(cpN())} ${pr(kf.p)}`)}${kpi('인니 수출 중 당사 점유',sh(hs),`${esc(cpN())} ${sh(ks)}`,spark(shareM.slice(LAST-11),'h'))}</div>`+
+ `<div class="grid g21">${card('월별 수출 물량','<div id="h-vol"></div>',{sub:'인도네시아 출발 통관 기준',r:legend([{nm:'당사',c:'h'},{nm:cpN(),c:'k'}])})}
+ <section class="card"><div class="ut" style="padding-top:6px"><button class="${!showAll?'on':''}" data-act="alw" data-v="mine">내 담당 바이어 변화 ${myAl.length}</button><button class="${showAll?'on':''}" data-act="alw" data-v="all">전체 변화 ${al.length}</button></div>${alertList(showAll?al:myAl)}</section></div><p class="note">Kahatex 외 업체명과 모든 수치는 화면 시연을 위한 가상 데이터입니다.</p>`;
+ const a=Math.max(0,N-Math.max(st.per,12));
+ cols($('#h-vol'),{lab:LAB.slice(a),ser:[{nm:'당사',c:'h',v:mH.kg.slice(a)},{nm:cpN(),c:'k',v:mK.kg.slice(a)}],h:300,stack:false});
+ const hq=$('#hq'),hp=$('#hqpop');hq.addEventListener('input',()=>{const h=searchHTML(hq.value);hp.innerHTML=h;hp.hidden=!h});hq.addEventListener('focus',()=>{if(hq.value)hp.hidden=false});
+ hq.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=hp.querySelector('[data-act=acc]');if(f)f.click()}})}
+
+
+/* ---------- 내 담당 바이어 목록 ---------- */
+function rMine(v){const pins=st.pins.filter(id=>B[id]);const rows=pins.map(id=>{const b=B[id],a=accStat(id);const hp=sum(a.rs.filter(r=>r.e==='H'&&inW(r)&&r.t==='FOB')).p,cp=sum(a.rs.filter(r=>isCp(r)&&inW(r)&&r.t==='FOB')).p;const mon=monthly(a.rs.filter(r=>r.e==='H')).kg.slice(LAST-11),monC=monthly(a.rs.filter(isCp)).kg.slice(LAST-11);return{b,a,hp,cp,mon,monC}});
+ const totH=rows.reduce((s,o)=>s+o.a.H.kg,0),totC=rows.reduce((s,o)=>s+o.a.CP.kg,0),risk=rows.filter(o=>o.a.stt==='이탈 위험').length;const mx=Math.max(1,...rows.map(o=>o.a.H.kg+o.a.CP.kg));
+ v.innerHTML=head('내 담당 바이어',`담당 바이어을 한 표에서 비교합니다. 행을 누르면 그 바이어의 상세 화면이 열립니다. 물량은 ${perLbl()}.`,perSel())+
+ `<div class="grid g4">${kpi('담당 바이어',nf.format(rows.length)+'<small>곳</small>',`${new Set(rows.map(o=>o.b.c)).size}개국`)}${kpi('당사 물량 합계',tn(totH),perLbl())}${kpi(`${esc(cpN())} 물량 합계`,tn(totC),'같은 바이어이 경쟁사에서 산 물량')}${kpi('이탈 위험',`<span style="color:${risk?'var(--red)':'inherit'}">${risk}</span><small>곳</small>`,'당사 출하 3개월 이상 없음')}</div>`+
+ `<section class="card"><div class="ch"><div><h2>바이어 비교</h2><p>막대는 당사와 ${esc(cpN())} 물량 비율 · 단가는 FOB 평균</p></div><div class="cr"><div class="hsearch sm"><svg><use href="#i-search"/></svg><input id="mq" type="text" placeholder="바이어 검색해서 추가" autocomplete="off" aria-label="바이어 추가"><div class="pop" id="mqpop" hidden></div></div></div></div>
+ ${rows.length?`<div class="scroll"><table><thead><tr><th>바이어</th><th>당사 / ${esc(cpN())}</th><th class="r">당사 비중<span class="sub" style="display:inline;margin-left:4px">전체 구매 중</span></th><th class="r">당사 단가</th><th class="r">${esc(cpN())} 단가</th><th>최근 12개월 당사</th><th class="r">최근 당사 출하</th><th>상태</th><th></th></tr></thead><tbody>${rows.map(o=>{const t=o.a.H.kg+o.a.CP.kg;const d=o.hp-o.cp;return`<tr class="click" data-act="acc" data-v="${o.b.id}"><td><div class="cell">${avatar(o.b)}<div><span style="color:var(--ink);font-weight:500">${esc(o.b.nm)}</span><span class="sub">${esc(C[o.b.c].nm)} · ${CHN[o.b.ch]}</span></div></div></td><td style="min-width:200px"><div class="track" style="width:${Math.max(8,t/mx*100).toFixed(1)}%"><i class="h" style="width:${t?(o.a.H.kg/t*100).toFixed(1):0}%"></i><i class="k" style="width:${t?(o.a.CP.kg/t*100).toFixed(1):0}%"></i></div><span class="sub num">${tn(o.a.H.kg)} / ${tn(o.a.CP.kg)}</span></td><td class="r">${o.a.T.kg?sh(o.a.H.kg/o.a.T.kg):'—'}</td><td class="r">${pr(o.hp)}</td><td class="r">${pr(o.cp)}${isFinite(d)?` <span class="tag ${d>0?'b':'k'}" style="margin-left:4px">${sg(d)}</span>`:''}</td><td>${spark(o.mon,o.a.stt==='이탈 위험'?'o':'h',96,26)}</td><td class="r">${o.a.lastH.i<0?'—':dstr(o.a.lastH.i,o.a.lastH.d)}</td><td><span class="tag ${STC[o.a.stt]}"><i></i>${o.a.stt}</span></td><td><button class="more" style="cursor:pointer" data-act="pinrm" data-v="${o.b.id}" aria-label="${esc(o.b.nm)} 목록에서 빼기">×</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">아직 담당 바이어이 없습니다. 오른쪽 위에서 검색해 추가하세요.</p>'}</section>`+
+ `<div class="grid g21">${card('담당 바이어 월별 구매','<div id="mine-col"></div>',{sub:'담당 바이어 합계 · 당사와 비교 업체',r:legend([{nm:'당사',c:'h'},{nm:cpN(),c:'k'}])})}${card('담당 바이어 변화',alertList(alerts(pins)),{flush:true,r:' '})}</div><p class="note">목록은 이 브라우저에 저장됩니다. 서버 구축 후에는 담당자 계정별로 저장합니다. 모든 수치는 가상 데이터입니다.</p>`;
+ const a0=Math.max(0,N-Math.max(st.per,12));const all=REC.filter(r=>pins.includes(r.b)&&big(r));
+ cols($('#mine-col'),{lab:LAB.slice(a0),ser:[{nm:'당사',c:'h',v:monthly(all.filter(r=>r.e==='H')).kg.slice(a0)},{nm:cpN(),c:'k',v:monthly(all.filter(isCp)).kg.slice(a0)}],h:260,stack:false});
+ const mq=$('#mq'),mp=$('#mqpop');mq.addEventListener('input',()=>{const h=searchHTML(mq.value,true);mp.innerHTML=h;mp.hidden=!h})}
+
+/* ---------- 바이어 화면 ---------- */
+function rAccount(v){const b=B[st.acc];if(!b){v.innerHTML=head('바이어','검색해서 바이어을 고르세요.')+`<section class="card"><div class="cb" style="padding-top:18px"><div class="hsearch"><svg><use href="#i-search"/></svg><input id="hq" type="text" placeholder="바이어나 국가 이름" autocomplete="off"><div class="pop" id="hqpop" hidden></div></div></div></section>`;const hq=$('#hq'),hp=$('#hqpop');hq.addEventListener('input',()=>{const h=searchHTML(hq.value);hp.innerHTML=h;hp.hidden=!h});return}
+ const ci=b.c,c=C[ci];st.gc=ci;const a=accStat(b.id);const pinned=st.pins.includes(b.id);
+ const allR=a.rs;const tops=COMP.map(e=>[e,allR.filter(r=>r.e===e).reduce((s,r)=>s+r.kg,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>x[0]);const cl=e=>e==='H'?'h':e==='R'?'o':(['k','x'][tops.indexOf(e)]||'y');const inE=e=>r=>e==='R'?(r.e!=='H'&&!tops.includes(r.e)):r.e===e;const sM=e=>monthly(allR.filter(inE(e))).kg;const exps=['H',...tops,'R'].filter(e=>allR.some(inE(e)));
+ const sH=a.T.kg?a.H.kg/a.T.kg:NaN;
+ // 단가 비교: 이 바이어 / 이 나라 3·6·12개월 (FOB)
+ const cty=REC.filter(r=>r.c===ci&&big(r)&&r.t==='FOB');const pw=(e,n)=>sum(cty.filter(r=>r.e===e&&r.i>LAST-n)).p;const pb=e=>sum(allR.filter(r=>r.e===e&&inW(r)&&r.t==='FOB')).p;
+ const prow=e=>`<tr class="${e==='H'?'on':''}"><td class="nm"><i class="sw ${cl(e)}"></i>${EX[e]}</td><td class="r">${pr(pb(e))}</td><td class="r">${pr(pw(e,3))}</td><td class="r">${pr(pw(e,6))}</td><td class="r">${pr(pw(e,12))}</td></tr>`;
+ const rec=[...allR].sort((x,y)=>(y.i*40+y.d)-(x.i*40+x.d)).slice(0,8);
+ v.innerHTML=`<a class="back" href="#mine">← 내 담당 바이어</a><div class="ph"><div class="cell" style="gap:14px;min-width:0">${avatar(b,1)}<div><h1>${esc(b.nm)}</h1><p>${esc(c.nm)} · 담당 ${CHN[b.ch]} · ${esc(b.em)} · ${esc(b.tel)}</p></div></div><div class="act">${perSel()}<button class="btn${pinned?'':' p'}" data-act="pin" data-v="${b.id}">${pinned?'내 담당 바이어에서 해제':'내 담당 바이어에 고정'}</button></div></div>`+
+ `<div class="grid g4">${kpi('당사 구매',tn(a.H.kg),`${perLbl()} · 평균 ${pr(a.H.p)}달러`)}${kpi(`${esc(cpN())} 구매`,tn(a.CP.kg),`${perLbl()} · 평균 ${pr(a.CP.p)}달러`)}${kpi('이 바이어 구매 중 당사 비중',sh(sH),`<span class="tag ${STC[a.stt]}"><i></i>${a.stt}</span>`)}${kpi('최근 당사 출하',a.lastH.i<0?'—':`<span style="font-size:26px">${dstr(a.lastH.i,a.lastH.d)}</span>`,a.last.i>=0?`마지막 통관 ${dstr(a.last.i,a.last.d)} · ${EX[a.last.e]}`:'통관 기록 없음')}</div>`+
+ `<div class="grid g21">${card('월별 구매 구성','<div id="ac-col"></div>',{sub:'이 바이어이 인니 업체별로 산 물량 · 전체 기간',r:legend(exps.map(e=>({nm:EX[e],c:cl(e)})))})}
+ ${card('단가 비교 · FOB',`<table><thead><tr><th>업체</th><th class="r">이 바이어</th><th class="r">${esc(c.nm)} 3개월</th><th class="r">6개월</th><th class="r">1년</th></tr></thead><tbody>${['H',...COMP.filter(e=>cty.some(r=>r.e===e&&r.i>LAST-12))].map(prow).join('')}</tbody></table>`,{flush:true,sub:`이 바이어은 ${perLbl()} 평균 · 달러/kg`})}</div>`+
+ `<section class="card"><div class="ch"><div><h2>견적 단가 검토 · ${esc(c.nm)}</h2><p>제시하려는 단가를 경쟁사가 ${esc(c.nm)}에 판 단가와 비교합니다</p></div></div><div class="cb"><div class="ofgrid"><div class="ofl"><div class="ofin"><label class="f">거래조건<select class="in" id="of-t"><option value="FOB"${st.offer.t==='FOB'?' selected':''}>FOB</option><option value="CIF"${st.offer.t!=='FOB'?' selected':''}>CIF·CFR</option></select></label><label class="f">제시할 단가 (달러/kg)<input id="of-p" type="number" step="0.01" min="0" value="${st.offer.p.toFixed(2)}" inputmode="decimal"></label></div><div id="ofstat"></div></div><div id="offer"></div></div></div></section>`+
+ `<div class="grid g2">${card('최근 통관 기록',`<table><thead><tr><th>신고일</th><th>수출 업체</th><th class="r">물량</th><th class="r">단가</th></tr></thead><tbody>${rec.map(r=>`<tr><td class="num" style="white-space:nowrap">${dstr(r.i,r.d)}</td><td>${etag(r.e)}</td><td class="r">${tn(r.kg)}</td><td class="r">${pr(r.p)} <span style="color:var(--mute)">${r.t}</span></td></tr>`).join('')}</tbody></table>`,{flush:true,r:`<a class="btn sm" href="#buyers" data-act="goto" data-go="buyers" data-c="${ci}">${esc(c.nm)} 바이어 ${ic('arrow')}</a>`})}
+ ${card('콜드메일 초안',`<textarea id="mailtx" rows="13" readonly>${esc(mail(b))}</textarea><p class="note">자동 발송은 회사 메일 계정 연동과 보안 검토 후 검토 대상입니다.</p>`,{r:`<button class="btn sm" data-act="copyMail">${ic('copy')}복사</button>`})}</div><p class="note">Kahatex 외 업체명과 모든 수치는 가상 데이터입니다.</p>`;
+ cols($('#ac-col'),{lab:LAB,ser:exps.map(e=>({nm:EX[e],c:cl(e),v:sM(e)})),h:260,solid:true});drawOffer()}
+
+/* ---------- 내부: 판매 실적 ---------- */
+function treemap(host,items,{onPick,sel}){if(!host)return;host.classList.add('tm');const draw=()=>{const W=host.clientWidth,H=host.clientHeight;if(!W)return;
+ const tot=items.reduce((s,o)=>s+o.v,0);let rects;
+ if(window.d3){const root=d3.hierarchy({children:items}).sum(d=>d.v||0).sort((a,b)=>b.value-a.value);d3.treemap().size([W,H]).paddingInner(4).tile(d3.treemapSquarify.ratio(1.25))(root);rects=root.leaves().map(l=>({o:l.data,x:l.x0,y:l.y0,w:l.x1-l.x0,h:l.y1-l.y0}))}
+ else{let x=0;rects=items.map(o=>{const w=o.v/tot*W;const r={o,x,y:0,w:w-4,h:H};x+=w;return r})}
+ const max=Math.max(...items.map(o=>o.v));
+ host.innerHTML=rects.map(r=>{const t=r.o.v/max;const dark=t>.42;const bg=dark?`color-mix(in srgb, var(--blue) ${Math.round(55+45*t)}%, #0d1a66)`:`color-mix(in srgb, var(--blue2) ${Math.round(35+65*t/.42)}%, var(--blue3))`;const fg=dark?'#fff':'#14205f';const size=r.w<84||r.h<56?'xs':r.w<130||r.h<84?'sm':'';
+  return`<div class="tile ${size}${sel===r.o.id?' on':''}" data-tid="${r.o.id}" style="left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px;background:${bg};color:${fg}"><b>${esc(r.o.nm)}</b><span class="tv">${tn(r.o.v)}</span><span class="ts">${sh(r.o.v/tot)}</span><span class="tb"><i style="width:${(r.o.a/r.o.v*100).toFixed(1)}%"></i></span></div>`}).join('')+'<div class="tip" hidden></div>';
+ const tip=host.querySelector('.tip');
+ host.querySelectorAll('.tile').forEach(el=>{const o=items.find(z=>String(z.id)===el.dataset.tid);
+  el.addEventListener('pointermove',e=>{const bx=host.getBoundingClientRect();tip.hidden=false;tip.innerHTML=`<b>${esc(o.nm)} · ${tn(o.v)}</b><div><i class="sw h" style="background:#fff"></i>해외영업팀<span>${tn(o.a)} · ${sh(o.a/o.v)}</span></div><div><i class="sw l"></i>인니 법인<span>${tn(o.b)} · ${sh(o.b/o.v)}</span></div><div>금액<span>${usd(o.usd)}</span></div><div>평균 판가<span>${pr(o.usd/o.v)}달러</span></div>`;let lx=e.clientX-bx.left+14,ly=e.clientY-bx.top+14;if(lx>W-220)lx-=240;if(ly>H-120)ly-=130;tip.style.left=lx+'px';tip.style.top=ly+'px'});
+  el.addEventListener('pointerleave',()=>tip.hidden=true);el.addEventListener('click',()=>onPick&&onPick(o.id))})};
+ const ro=new ResizeObserver(draw);ro.observe(host);draw()}
+function rSales(v){const w=REC.filter(r=>r.e==='H'&&inW(r)&&big(r));const T=sum(w);
+ const pw=REC.filter(r=>r.e==='H'&&big(r)&&r.i>=W0()-st.per&&r.i<W0());const P=sum(pw);const cmp=W0()-st.per>=0;
+ const by=C.map((c,ci)=>{const rs=w.filter(r=>r.c===ci);return{id:ci,nm:c.nm,a:rs.filter(r=>r.ch==='HQ').reduce((s,r)=>s+r.kg,0),b:rs.filter(r=>r.ch==='ID').reduce((s,r)=>s+r.kg,0),v:sum(rs).kg,usd:sum(rs).usd}}).filter(o=>o.v>0);
+ const hqT=by.reduce((s,o)=>s+o.a,0),idT=by.reduce((s,o)=>s+o.b,0);
+ const all=REC.filter(r=>r.e==='H'&&big(r));const a=Math.max(0,N-Math.max(st.per,12));const ci=st.sc;
+ const mAll=monthly(all),mC=monthly(all.filter(r=>r.c===ci));
+ v.innerHTML=head('판매 실적','국내 ERP(해외영업팀)와 인니 ERP(인니 법인)를 합친 아크릴 원사 수출 실적입니다.',`${erpLine()}`+perSel()+`<button class="btn p" data-act="openUp">${ic('up')}ERP 엑셀 올리기</button>`)+
+ `<div class="grid g3">${kpi('수출 물량',tn(T.kg),cmp?`${dlt(T.kg/P.kg-1)} 직전 ${st.per}개월 대비`:perLbl(),spark(mAll.kg.slice(LAST-11),'h'))}${kpi('수출 금액',usd(T.usd),cmp?`${dlt(T.usd/P.usd-1)} 직전 ${st.per}개월 대비`:perLbl(),spark(mAll.usd.slice(LAST-11),'h'))}${kpi('평균 판가',pr(T.p)+'<small>달러/kg</small>',cmp?`${dlt(T.p/P.p-1)} 직전 ${st.per}개월 대비`:'거래조건 전체',spark(mAll.p.slice(LAST-11),'h'))}</div>`+
+ `<section class="card"><div class="ch"><div><h2>국가별 판매</h2><p>타일 크기는 ${perLbl()} 물량 · 마우스를 올리면 담당별로 나눠 봅니다 · 누르면 아래 추이가 바뀝니다</p></div><div class="cr"><div class="lg"><span><i class="sw h"></i>해외영업팀 ${tn(hqT)} · ${sh(hqT/T.kg)}</span><span><i class="sw l"></i>인니 법인 ${tn(idT)} · ${sh(idT/T.kg)}</span></div></div></div><div class="cb"><div id="tm"></div></div></section>`+
+ `<section class="card"><div class="ch"><div><h2>${esc(C[ci].nm)} 판매 추이</h2><p>월 물량과 kg당 판가 · 거래조건 전체</p></div><div class="cr">${cSel('sc',ci)}</div></div><div class="cb"><div class="grid g2"><div>${legend([{nm:'해외영업팀',c:'h'},{nm:'인니 법인',c:'l'}])}<div id="sv" style="margin-top:8px"></div></div><div>${legend([{nm:`${C[ci].nm} 판가`,c:'h'},{nm:'전체 평균 판가',c:'o'}])}<div id="sp" style="margin-top:8px"></div></div></div></div></section><p class="note">ERP 판매 자료는 엑셀 업로드 기준입니다. 모든 수치는 가상 데이터입니다.</p>`;
+ treemap($('#tm'),by,{sel:ci,onPick:id=>{st.sc=id;render()}});
+ const rc=all.filter(r=>r.c===ci);
+ cols($('#sv'),{lab:LAB.slice(a),ser:[{nm:'해외영업팀',c:'h',v:monthly(rc.filter(r=>r.ch==='HQ')).kg.slice(a)},{nm:'인니 법인',c:'l',v:monthly(rc.filter(r=>r.ch==='ID')).kg.slice(a)}],h:240});
+ line($('#sp'),{lab:LAB.slice(a),ser:[{nm:`${C[ci].nm} 판가`,c:'h',v:mC.p.slice(a)},{nm:'전체 평균',c:'o',v:mAll.p.slice(a)}],fmt:pr,h:240})}
+
+/* ---------- 내부: 고객사별 판매 ---------- */
+function customers(){const all=REC.filter(r=>r.e==='H'&&big(r));const m=new Map();
+ for(const r of all){let o=m.get(r.b);if(!o){o={b:B[r.b],kg:0,usd:0,last:-1,ld:0,mon:Array(N).fill(0),first:99,hq:0,id:0};m.set(r.b,o)}if(inW(r)){o.kg+=r.kg;o.usd+=r.usd}o[r.ch==='HQ'?'hq':'id']+=r.kg;o.mon[r.i]+=r.kg;o.first=Math.min(o.first,r.i);if(r.i*40+r.d>o.last*40+o.ld){o.last=r.i;o.ld=r.d}}
+ return[...m.values()].filter(o=>o.last>LAST-12).map(o=>{o.ch=o.hq>=o.id?'HQ':'ID';const r6=o.mon.slice(LAST-5).reduce((a,b)=>a+b,0),p6=o.mon.slice(LAST-11,LAST-5).reduce((a,b)=>a+b,0);o.chg=p6?r6/p6-1:NaN;o.stt=LAST-o.last>=3?'이탈 위험':o.first>LAST-6?'신규':isFinite(o.chg)&&o.chg<-.25?'감소':'활성';return o})}
+function rCustomers(v){const A=customers();let L=A;const cnt=s=>A.filter(o=>o.stt===s).length;
+ if(st.cuCh!=='all')L=L.filter(o=>o.ch===st.cuCh);if(st.cuC>=0)L=L.filter(o=>o.b.c===st.cuC);
+ L=[...L].sort(st.cuSort==='kg'?(a,b)=>b.kg-a.kg:st.cuSort==='chg'?(a,b)=>(a.chg||0)-(b.chg||0):(a,b)=>(a.last*40+a.ld)-(b.last*40+b.ld));
+ const TG={'활성':'g','신규':'b','감소':'a','이탈 위험':'r'};
+ v.innerHTML=head('고객사별 판매','최근 1년 안에 거래한 당사 고객사입니다. 3개월 넘게 출하가 없으면 이탈 위험, 최근 6개월 물량이 그 전보다 25% 넘게 줄면 감소로 봅니다.',`${erpLine()}`+perSel()+`<button class="btn p" data-act="openUp">${ic('up')}ERP 엑셀 올리기</button>`)+
+ `<div class="grid g3">${kpi('거래 중인 고객사',nf.format(cnt('활성')+cnt('신규')+cnt('감소')),`신규 ${cnt('신규')}곳 포함`)}${kpi('물량 감소',nf.format(cnt('감소')),'최근 6개월 −25% 이상')}${kpi('이탈 위험',`<span style="color:var(--red)">${nf.format(cnt('이탈 위험'))}</span>`,'3개월 이상 출하 없음')}</div>`+
+ `<section class="card"><div class="ch"><div><h2>고객사 목록</h2><p>${L.length}곳 · 물량은 ${perLbl()} · 누르면 바이어 화면으로 이동</p></div><div class="cr">${cSel('cuC',st.cuC,true)}<label class="chipd">담당<select data-ch="cuCh"><option value="all"${st.cuCh==='all'?' selected':''}>전체</option><option value="HQ"${st.cuCh==='HQ'?' selected':''}>해외영업팀</option><option value="ID"${st.cuCh==='ID'?' selected':''}>인니 법인</option></select></label><label class="chipd">정렬<select data-ch="cuSort"><option value="kg"${st.cuSort==='kg'?' selected':''}>물량</option><option value="chg"${st.cuSort==='chg'?' selected':''}>감소 폭</option><option value="last"${st.cuSort==='last'?' selected':''}>오래된 거래</option></select></label></div></div>
+ <div class="scroll"><table><thead><tr><th>고객사</th><th>담당</th><th class="r">물량</th><th class="r">평균 판가</th><th>최근 12개월</th><th class="r">6개월 증감</th><th class="r">최근 출하</th><th>상태</th></tr></thead><tbody>${L.map(o=>`<tr class="click" data-act="acc" data-v="${o.b.id}"><td><div class="cell">${avatar(o.b)}<div><span style="color:var(--ink);font-weight:500">${esc(o.b.nm)}</span><span class="sub">${esc(C[o.b.c].nm)}</span></div></div></td><td>${CHN[o.ch]}</td><td class="r">${tn(o.kg)}</td><td class="r">${o.kg?pr(o.usd/o.kg):'—'}</td><td>${spark(o.mon.slice(LAST-11),o.stt==='이탈 위험'?'o':'h',96,26)}</td><td class="r">${isFinite(o.chg)?`<span style="color:${o.chg<0?'var(--red)':'var(--grn)'}">${pc(o.chg)}</span>`:'—'}</td><td class="r">${dstr(o.last,o.ld)}</td><td><span class="tag ${TG[o.stt]}"><i></i>${o.stt}</span></td></tr>`).join('')}</tbody></table></div></section><p class="note">모든 수치는 가상 데이터입니다.</p>`}
+
+/* ---------- 외부: 경쟁사 가격 ---------- */
+function rPrice(v){
+ const tf=tOk(st.terms);const ci=st.gc;const c=C[ci];const a=Math.max(0,N-Math.max(st.per,6));st.gc=st.gc??ci;
+ const base=REC.filter(r=>r.c===ci&&big(r)&&tf(r));const ms=f=>monthly(base.filter(f));const MH=ms(r=>r.e==='H'),MK=ms(isCp);
+ const w=REC.filter(r=>inW(r)&&big(r)&&tf(r));
+ const trows=C.map((c2,j)=>{const rs=w.filter(r=>r.c===j);return{c2,j,K:sum(rs.filter(isCp)),H:sum(rs.filter(r=>r.e==='H'))}}).filter(o=>o.K.n||o.H.n).sort((x,y)=>y.K.kg-x.K.kg);
+ const lines=[{nm:'당사',c:'h',v:MH.p.slice(a)}].concat(cpSeries(e=>ms(r=>r.e===e).p.slice(a)));
+ v.innerHTML=head('경쟁사 가격','대형 바이어 오퍼가 들어왔을 때 경쟁사가 같은 시장에 어떤 단가로 출하했는지 확인합니다. 국가와 비교할 업체는 위 비교 대상 줄에서 고릅니다.',perSel()+termSel())+
+ `<section class="card"><div class="ch"><div><h2>견적 단가 검토 · ${esc(C[st.gc].nm)}</h2><p>제시하려는 단가를 ${esc(cpN())}가 같은 나라에 판 단가와 비교합니다</p></div></div><div class="cb"><div class="ofgrid"><div class="ofl"><div class="ofin"><label class="f">거래조건<select class="in" id="of-t"><option value="FOB"${st.offer.t==='FOB'?' selected':''}>FOB</option><option value="CIF"${st.offer.t!=='FOB'?' selected':''}>CIF·CFR</option></select></label><label class="f">제시할 단가 (달러/kg)<input id="of-p" type="number" step="0.01" min="0" value="${st.offer.p.toFixed(2)}" inputmode="decimal"></label></div><div id="ofstat"></div></div><div id="offer"></div></div></div></section>`+
+ `<div class="grid g21" style="align-items:start"><section class="card"><div class="ch"><div><h2>월별 단가 · ${esc(c.nm)}</h2><p>${st.terms==='all'?'거래조건 전체':st.terms==='FOB'?'FOB':'CIF·CFR'} · 물량 가중 평균 · 아래 막대는 당사와 ${esc(cpN())} 월 물량</p></div><div class="cr">${legend(lines)}</div></div><div class="cb"><div id="pr-line"></div><div id="pr-vol" style="margin-top:6px"></div></div></section>
+ ${card('국가별 단가',`<div class="scroll" style="max-height:452px;overflow-y:auto"><table><thead><tr><th>국가</th><th class="r">${esc(cpN())}</th><th class="r">당사</th><th class="r">차이</th></tr></thead><tbody>${trows.map(o=>{const d=o.H.p-o.K.p;return`<tr class="click${o.j===ci?' on':''}" data-act="pc" data-v="${o.j}"><td class="nm">${esc(o.c2.nm)}<span class="sub">${esc(cpN())} ${tn(o.K.kg)}</span></td><td class="r">${pr(o.K.p)}</td><td class="r">${pr(o.H.p)}</td><td class="r">${isFinite(d)?`<span class="tag ${d>0?'b':'k'}">${sg(d)}</span>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`,{flush:true,sub:`${perLbl()} · 달러/kg · 행을 누르면 왼쪽이 바뀝니다`})}</div>`+
+ `<section class="card"><div class="ch"><div><h2>품목 추정 · ${esc(c.nm)}</h2><p>신고 품명이 아크릴로만 적혀 있어 단가로 품목을 나눕니다 · 가격대는 해외영업팀 기준을 받기 전 예시</p></div><div class="cr"><span class="tag a">예시 가격대</span></div></div><div class="cb"><div class="grid" style="grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:start"><div class="grid" style="gap:10px"><label class="f">저가 혼방 (미만, 달러/kg)<input id="bd0" type="number" step="0.01" value="${st.bands[0].toFixed(2)}"></label><label class="f">고급 염색 (이상, 달러/kg)<input id="bd1" type="number" step="0.01" value="${st.bands[1].toFixed(2)}"></label><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input id="bdadj" type="checkbox" ${st.adj?'checked':''} style="width:16px;height:16px"> 원료가 변동 보정</label></div><div id="mix"></div></div></div></section><p class="note">Kahatex 외 업체명과 모든 수치는 가상 데이터입니다.</p>`;
+ line($('#pr-line'),{lab:LAB.slice(a),ser:lines,fmt:pr,h:270});
+ cols($('#pr-vol'),{lab:LAB.slice(a),ser:[{nm:'당사',c:'h',v:MH.kg.slice(a)},{nm:cpN(),c:'k',v:MK.kg.slice(a)}],h:150,stack:false});
+ drawOffer();drawMix()}
+function drawOffer(){const o=st.offer,host=$('#offer');if(!host)return;const tf=tOk(o.t==='FOB'?'FOB':'CIF');const tl=o.t==='FOB'?'FOB':'CIF·CFR';
+ const base=REC.filter(r=>r.c===st.gc&&big(r)&&tf(r));const win=n=>base.filter(r=>r.i>LAST-n);const N0=cpN();const cName=C[st.gc].nm;
+ const k3=sum(win(3).filter(isCp)),k6=sum(win(6).filter(isCp)),k12=sum(win(12).filter(isCp)),h3=sum(win(3).filter(r=>r.e==='H'));
+ const kp=win(12).filter(isCp).map(r=>r.p).sort((x,y)=>x-y);const q=f=>kp.length?kp[Math.min(kp.length-1,Math.floor(f*(kp.length-1)))]:NaN;
+ const cheaper=kp.length?kp.filter(p=>p<o.p).length/kp.length:NaN;const d=o.p-k3.p;const rm=YB[LAST]/YB[LAST-3]-1;
+ const multi=!ctxAll()&&st.cps.length>1;
+ const refs=(multi?st.cps.map(e=>({l:`${EX[e]} 최근 3개월`,s:sum(win(3).filter(r=>r.e===e)),c:clsOf(e)})):[{l:`${N0} 최근 3개월`,s:k3,c:'k',main:1},{l:`${N0} 최근 6개월`,s:k6,c:'k'},{l:`${N0} 최근 1년`,s:k12,c:'k'}]).concat([{l:'당사 최근 3개월',s:h3,c:'h'}]);
+ const st0=$('#ofstat');if(st0)st0.innerHTML=!isFinite(k3.p)?`<div class="ofk"><span class="l">비교 불가</span><p>${esc(cName)}에는 최근 3개월 ${esc(N0)} ${tl} 출하가 없습니다</p></div>`:`<div class="ofk"><span class="l">${esc(N0)} 최근 3개월 평균 대비</span><b class="${Math.abs(d)<.005?'':d>0?'hi':'lo'}">${Math.abs(d)<.005?'같음':`${d>0?'+':'−'}${Math.abs(d).toFixed(2)}`}<small>${Math.abs(d)<.005?'':'달러/kg'}</small></b><p>평균 ${pr(k3.p)} · ${Math.abs(d)<.005?'같은 수준':d>0?'더 비쌈':'더 쌈'}</p>${isFinite(cheaper)?`<p>최근 1년 ${kp.length}건 중 <b>${Math.round(cheaper*100)}%</b>가 이 단가보다 쌌음</p>`:''}</div>`;
+ host.innerHTML=`<div class="ofres"><div class="ofrh">출하 단가 위치<span>${tl} · 달러/kg</span></div>
+ <div id="ruler"></div>
+ <div class="lg ofl2"><span><i class="sw" style="background:var(--dot)"></i>${esc(N0)} 1년 범위</span><span><i class="sw" style="background:var(--k2)"></i>가운데 절반</span><span><i class="sw" style="background:var(--blue);border-radius:2px"></i>제시할 단가</span></div>
+ <table class="reft"><thead><tr><th>비교 기준</th><th class="r">평균 단가</th><th class="r">제시할 단가와 차이</th><th class="r">출하</th></tr></thead><tbody>${refs.map(x=>{const dd=o.p-x.s.p;return`<tr${x.main?' class="on"':''}><td><i class="sw ${x.c}"></i>${esc(x.l)}</td><td class="r">${pr(x.s.p)}</td><td class="r">${isFinite(dd)?sg(dd):'—'}</td><td class="r"><span class="sub" style="display:inline">${x.s.n||0}건 · </span>${tn(x.s.kg)}</td></tr>`}).join('')}</tbody></table>
+ <p class="note">같은 3개월 동안 원사 기준가가 ${pc(rm)} 움직였습니다. 오래된 경쟁사 단가일수록 지금 시세와 차이가 날 수 있습니다.</p>
+ <details class="ofdet"><summary>출하 건별 분포 보기</summary><div>${legend((ctxAll()?[{nm:'경쟁사 출하',c:'k'}]:cpList().map(e=>({nm:`${EX[e]} 출하`,c:clsOf(e)}))).concat([{nm:'당사 출하',c:'h'}]))}<div id="strip" style="margin-top:6px"></div></div></details></div>`;
+ // 눈금자
+ const rh=$('#ruler');rh.classList.add('fig');rh.style.minHeight='132px';rh.innerHTML='<svg></svg>';const rs=rh.firstChild;
+ const marks=refs.filter(x=>isFinite(x.s.p)&&(x.main||x.c!=='k'||multi));
+ const drawR=()=>{const W=rs.clientWidth,H=rs.clientHeight;if(!W)return;const vals=[o.p,...marks.map(x=>x.s.p)];if(kp.length)vals.push(kp[0],kp[kp.length-1]);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.08||.1;lo-=pad;hi+=pad;
+  const m={l:10,r:10};const x=p=>m.l+(p-lo)*(W-m.l-m.r)/(hi-lo);const y0=52;let g='';
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y0}" y2="${y0}" class="gl"/>`;
+  for(let k=0;k<=4;k++){const p=lo+(hi-lo)*k/4;g+=`<line x1="${x(p)}" x2="${x(p)}" y1="${y0+14}" y2="${y0+18}" stroke="var(--line2)"/><text x="${x(p)}" y="${y0+30}" text-anchor="middle" class="ax">${p.toFixed(2)}</text>`}
+  if(kp.length){g+=`<rect x="${x(kp[0])}" y="${y0-7}" width="${Math.max(2,x(kp[kp.length-1])-x(kp[0]))}" height="14" rx="7" fill="var(--dot)"/><rect x="${x(q(.25))}" y="${y0-7}" width="${Math.max(2,x(q(.75))-x(q(.25)))}" height="14" rx="4" fill="var(--k2)"/>`}
+  const placed=[];marks.forEach(mk=>{const px=x(mk.s.p);const lbl=`${mk.l.replace(' 최근 ',' ')} ${pr(mk.s.p)}`;const w=lbl.length*6.4;let row=0;while(placed.some(p=>p.row===row&&Math.abs(p.x-px)<(p.w+w)/2+6))row++;placed.push({x:px,w,row});const ty=y0+48+row*15;
+   g+=`<line x1="${px}" x2="${px}" y1="${y0-11}" y2="${y0+11}" stroke="${mk.c==='h'?'var(--blue)':'var(--k)'}" stroke-width="2.5"/><text x="${Math.max(w/2,Math.min(W-w/2,px))}" y="${ty}" text-anchor="middle" class="ax" style="fill:${mk.c==='h'?'var(--blue)':'var(--ink)'}">${esc(lbl)}</text>`});
+  const ox=x(o.p),lw=96,lx=Math.max(0,Math.min(W-lw,ox-lw/2));g+=`<line x1="${ox}" x2="${ox}" y1="${y0-22}" y2="${y0+12}" stroke="var(--blue)" stroke-width="3"/><circle cx="${ox}" cy="${y0}" r="5" fill="var(--blue)" stroke="var(--panel)" stroke-width="2"/><g class="callout s"><rect x="${lx}" y="2" width="${lw}" height="22" rx="6"/><text x="${lx+lw/2}" y="17" text-anchor="middle" class="v">제시 ${o.p.toFixed(2)}</text></g>`;
+  rs.innerHTML=g;rh.style.minHeight=(y0+60+Math.max(0,...placed.map(p=>p.row))*15)+'px'};
+ new ResizeObserver(drawR).observe(rs);drawR();
+ // 건별 분포 (펼칠 때 그림)
+ const det=host.querySelector('.ofdet');det.addEventListener('toggle',()=>{if(!det.open)return;const pts=win(12).filter(r=>r.e==='H'||isCp(r));const s0=$('#strip');s0.classList.add('fig');s0.style.minHeight='230px';s0.innerHTML='<svg></svg>';const s=s0.firstChild;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:40,r:10,t:10,b:22};const ps=pts.map(r=>r.p).concat([o.p]);let lo=Math.min(...ps),hi=Math.max(...ps);const pad=(hi-lo)*.06||.1;lo-=pad;hi+=pad;
+   const x=p=>m.l+(p-lo)*(W-m.l-m.r)/(hi-lo);const lane=(H-m.t-m.b)/12;const y=i=>m.t+(LAST-i+.5)*lane;let g='';
+   for(let k=0;k<=4;k++){const p=lo+(hi-lo)*k/4;g+=`<line x1="${x(p)}" x2="${x(p)}" y1="${m.t}" y2="${H-m.b}" class="gl"/><text x="${x(p)}" y="${H-5}" text-anchor="middle" class="ax">${p.toFixed(2)}</text>`}
+   for(let i=LAST;i>LAST-12;i-=3)g+=`<text x="${m.l-8}" y="${y(i)+4}" text-anchor="end" class="ax">${LAB[i]}</text>`;
+   const RR=rng(7);for(const r of pts){const jy=y(r.i)+(RR()-.5)*lane*.7;g+=`<circle cx="${x(r.p).toFixed(1)}" cy="${jy.toFixed(1)}" r="3.2" class="dot ${r.e==='H'?'h':ctxAll()?'k':clsOf(r.e)}" opacity="${r.e==='H'?1:.55}"/>`}
+   g+=`<line x1="${x(o.p)}" x2="${x(o.p)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--blue)" stroke-width="2"/>`;s.innerHTML=g};new ResizeObserver(draw).observe(s);draw()},{once:false})}
+
+function drawMix(){const host=$('#mix');if(!host)return;const rs=REC.filter(r=>r.c===st.gc&&inW(r)&&big(r));
+ const gr=r=>{const p=fobP(r)+(st.adj?YB[LAST]-YB[r.i]:0);return p<st.bands[0]?0:p<st.bands[1]?1:2};
+ const row=(e,lbl)=>{const x=rs.filter(r=>r.e===e);const t=x.reduce((a,r)=>a+r.kg,0);const g=[0,0,0];x.forEach(r=>g[gr(r)]+=r.kg);
+  return`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><b style="font-weight:500">${lbl}</b><span class="num" style="color:var(--mute)">${tn(t)}</span></div>${t?`<div class="mix">${g.map((v,k)=>v/t>.001?`<i class="m${k}" style="width:${(v/t*100).toFixed(1)}%">${v/t>.1?Math.round(v/t*100)+'%':''}</i>`:'').join('')}</div>`:'<span class="note" style="margin:0">출하 없음</span>'}</div>`};
+ host.innerHTML=cpList().map(e=>row(e,EX[e])).join('')+row('H','당사')+`<div class="lg"><span><i class="sw" style="background:var(--soft);box-shadow:0 0 0 1px var(--line2)"></i>저가 혼방</span><span><i class="sw l"></i>일반 100% 아크릴</span><span><i class="sw h"></i>고급 염색</span></div>`}
+
+/* ---------- 외부: 국가·바이어 ---------- */
+const SUPC={H:'var(--blue)',K:'var(--k)',X:'light-dark(#74746D,#A8A8A2)',Y:'light-dark(#A3A39C,#7D7D80)',Z:'light-dark(#C6C6BF,#5C5C60)',W:'light-dark(#DCDCD6,#46464A)',O:'light-dark(#ECECE7,#333336)'};
+const SUPS=['H','K','X','Y','Z','W','O'];
+function buyerBase(ci){const rs=REC.filter(r=>r.c===ci&&inW(r)&&(!st.noS||big(r)));const m=new Map();
+ for(const r of rs){let o=m.get(r.b);if(!o){o={b:B[r.b],kg:0,usd:0,H:0,K:0,X:0,Y:0,Z:0,W:0,O:0,last:-1,ld:0};m.set(r.b,o)}o.kg+=r.kg;o.usd+=r.usd;o[r.e]+=r.kg;if(r.i*40+r.d>o.last*40+o.ld){o.last=r.i;o.ld=r.d}}
+ return[...m.values()].map(o=>{o.main=SUPS.reduce((a,e)=>o[e]>o[a]?e:a,'H');return o})}
+function buyerRows(ci){let L=buyerBase(ci);if(st.brel==='cust')L=L.filter(o=>o.H>0);else if(st.brel==='new')L=L.filter(o=>!o.H);
+ if(st.bsup&&st.bsup.length)L=L.filter(o=>st.bsup.some(e=>o[e]>0));
+ const key=st.bsup&&st.bsup.length===1?st.bsup[0]:null;return L.sort((a,b)=>key?b[key]-a[key]:b.kg-a.kg)}
+function rBuyers(v){const ci=st.gc,c=C[ci];st.brel=st.brel||'all';st.bsup=st.bsup||[];
+ const tots=C.map((_,j)=>REC.filter(r=>r.c===j&&inW(r)&&big(r)).reduce((a,r)=>a+r.kg,0));const mx=Math.max(...tots);const order=C.map((_,j)=>j).sort((a,b)=>tots[b]-tots[a]);
+ const base=buyerBase(ci);const L=buyerRows(ci);const nCust=base.filter(o=>o.H>0).length,nNew=base.length-nCust;
+ const sups=SUPS.filter(e=>base.some(o=>o[e]>0)).map(e=>({e,n:base.filter(o=>o[e]>0).length,kg:base.reduce((s,o)=>s+o[e],0)}));
+ const bar=o=>`<div class="track sup" title="${SUPS.filter(e=>o[e]>0).map(e=>`${EX[e]} ${tn(o[e])}`).join(' · ')}">${SUPS.filter(e=>o[e]>0).map(e=>`<i style="width:${(o[e]/o.kg*100).toFixed(1)}%;background:${SUPC[e]}"></i>`).join('')}</div>`;
+ v.innerHTML=head('국가·바이어',`나라별로 아크릴 원사를 수입하는 바이어와, 각 바이어가 어느 업체에서 얼마나 사는지 봅니다. 당사와 거래가 없는 바이어는 신규 영업 후보입니다. ${perLbl()} 기준.`,perSel()+`<button class="btn p" data-act="copyBuyers">${ic('copy')}엑셀용 복사</button>`)+
+ `<div class="grid gside" style="align-items:start">${card('국가',`<div class="clist">${order.map(j=>`<button class="${j===ci?'on':''}" data-act="bc" data-v="${j}"><span>${esc(C[j].nm)}</span><span class="v">${tn(tots[j])}</span><span class="bar2"><i style="width:${(tots[j]/mx*100).toFixed(1)}%"></i></span></button>`).join('')}</div>`,{flush:true,sub:'인니 출발 물량 순',r:' '})}
+ <section class="card"><div class="ch"><div><h2>${esc(c.nm)} 바이어 ${base.length}곳</h2><p>당사 고객사 ${nCust}곳 · 신규 후보 ${nNew}곳</p></div><div class="cr"><label style="display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--txt)"><input type="checkbox" id="nos" ${st.noS?'checked':''} style="width:15px;height:15px"> 샘플 출하 제외</label><a class="btn sm" href="https://dream.kotra.or.kr/" target="_blank" rel="noopener">코트라 해외시장뉴스 ${ic('arrow')}</a></div></div>
+ <div class="ut">${[['all',`전체 ${base.length}`],['cust',`당사 고객사 ${nCust}`],['new',`신규 후보 ${nNew}`]].map(([k,l])=>`<button class="${st.brel===k?'on':''}" data-act="brel" data-v="${k}">${l}</button>`).join('')}<div class="ddw"><button class="dd${st.bsup.length?' act':''}" data-act="ddsup" aria-expanded="${!!st.ddOpen}">공급 업체<b>${st.bsup.length?(st.bsup.length===1?esc(EX[st.bsup[0]]):`${st.bsup.length}곳`):'전체'}</b><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddpop" ${st.ddOpen?'':'hidden'}><div class="poph">이 업체에서 사는 바이어만 보기</div>${sups.map(o=>`<label class="ddit"><input type="checkbox" data-sup="${o.e}" ${st.bsup.includes(o.e)?'checked':''}><i style="background:${SUPC[o.e]}"></i><span>${esc(EX[o.e])}</span><small>바이어 ${o.n}곳 · ${tn(o.kg)}</small></label>`).join('')}${st.bsup.length?`<button class="ddclr" data-act="bsupclr">선택 지우기</button>`:''}</div></div></div>
+ ${L.length?`<div class="scroll"><table><thead><tr><th>바이어</th><th class="r">물량</th><th style="min-width:180px">공급 업체 구성</th><th>주 공급처</th><th class="r">평균 단가</th><th class="r">최근 거래</th><th>연락처</th></tr></thead><tbody>${
+  L.map(o=>`<tr class="click" data-act="acc" data-v="${o.b.id}"><td><div class="cell">${avatar(o.b)}<div><span style="color:var(--ink);font-weight:500">${esc(o.b.nm)}</span><span class="sub">${o.H?'당사 고객사':'신규 후보'} · 컨테이너 약 ${Math.max(0,Math.round(o.kg/20000))}대</span></div></div></td><td class="r">${tn(o.kg)}</td><td>${bar(o)}<span class="sub num">당사 ${sh(o.H/o.kg)}</span></td><td>${etag(o.main)} <span class="sub" style="display:inline">${sh(o[o.main]/o.kg)}</span></td><td class="r">${pr(o.usd/o.kg)}</td><td class="r">${dstr(o.last,o.ld)}</td><td style="font-size:12.5px;line-height:1.5;min-width:170px;word-break:break-all">${esc(o.b.em)}<span class="sub" style="white-space:nowrap">${esc(o.b.tel)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">조건에 맞는 바이어가 없습니다.</p>'}</section></div>
+ <p class="note">막대에 마우스를 올리면 업체별 물량이 보입니다. 바이어를 누르면 상세 화면이 열립니다. Kahatex 외 업체명과 연락처는 가상 값입니다.</p>`}
+function mail(b){return`Subject: Acrylic yarn supply from PT. Hanil Indonesia
+
+Dear ${b.nm} team,
+
+My name is [담당자 이름], from the overseas sales team of PT. Hanil Indonesia. We spin acrylic and acrylic-blended yarns at our mill in Solo, Indonesia, and export to customers in ${C[b.c].en.charAt(0)+C[b.c].en.slice(1).toLowerCase()} and other markets.
+
+We understand your company works with acrylic yarn, and we would be glad to share our current range, lead times and prices. We can also send samples for your evaluation.
+
+Could you let us know the counts and blends you usually use, and your typical monthly volume?
+
+Best regards,
+[담당자 이름]
+PT. Hanil Indonesia
+[이메일] · [전화]`}
+
+/* ---------- 외부: 시장 흐름 ---------- */
+let WORLD=null,CENT=new Map(),DOTS=null;
+const worldP=fetch('world.json').then(r=>r.json()).then(t=>{WORLD=topojson.feature(t,t.objects.countries);WORLD.features.forEach(f=>CENT.set(+f.id,d3.geoCentroid(f)));CENT.set(360,[110.8,-7.5]);CENT.set(484,[-102,23]);CENT.set(76,[-50,-12]);
+ const feats=WORLD.features.filter(f=>+f.id!==10).map(f=>({f,id:+f.id,b:d3.geoBounds(f)}));const pts=[];const step=2.1;let row=0;
+ for(let lat=74;lat>=-56;lat-=step*.86,row++)for(let lon=-170+(row%2)*step/2;lon<=180;lon+=step){for(const o of feats){const b=o.b;if(lat<b[0][1]||lat>b[1][1])continue;if(b[0][0]<=b[1][0]){if(lon<b[0][0]||lon>b[1][0])continue}else if(lon<b[0][0]&&lon>b[1][0])continue;if(d3.geoContains(o.f,[lon,lat])){pts.push([lon,lat,o.id]);break}}}
+ C.forEach(c=>{if(!pts.some(p=>p[2]===c.id)){const ce=CENT.get(c.id);if(ce)pts.push([ce[0],ce[1],c.id])}});DOTS=pts;return WORLD}).catch(e=>{console.error(e);return null});
+const feOk=r=>st.fe==='all'||(st.fe==='H'?r.e==='H':isCp(r));
+function flows(){const w=REC.filter(r=>inW(r)&&big(r));
+ if(st.fm==='exp')return C.map((c,ci)=>({from:360,to:c.id,ci,kg:w.filter(r=>r.c===ci&&feOk(r)).reduce((a,r)=>a+r.kg,0),nm:c.nm})).filter(f=>f.kg>0);
+ const ci=st.gc;const a=W0();const idkg=w.filter(r=>r.c===ci).reduce((s,r)=>s+r.kg,0);
+ return[{from:360,to:C[ci].id,kg:idkg,nm:'인도네시아',ci}].concat(ORG.map(([k,id,nm],oi)=>({from:id,to:C[ci].id,kg:NONID[ci][oi].slice(a).reduce((s,x)=>s+x,0),nm,ci}))).filter(f=>f.kg>0)}
+function drawMap(host){if(!host)return;if(!DOTS||!window.d3){host.innerHTML='<p class="empty">지도 자료를 불러오지 못했습니다. 아래 표로 확인하세요.</p>';return}
+ host.classList.add('fig','clip');host.style.minHeight='400px';host.innerHTML='<svg role="img" aria-label="아크릴 원사 무역 흐름 지도"></svg>';const s=host.firstChild;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pj=d3.geoEquirectangular().fitExtent([[8,8],[W-8,H-8]],{type:'MultiPoint',coordinates:[[-118,-40],[150,62]]});
+  const F=flows();const sel=C[st.gc].id;const hot=new Set(F.map(f=>st.fm==='exp'?f.to:f.from));const r0=Math.max(1.2,pj([2.1,0])[0]-pj([0,0])[0])*.34;
+  let g='';for(const [lo,la,id] of DOTS){const p=pj([lo,la]);if(p[0]<-4||p[0]>W+4||p[1]<-4||p[1]>H+4)continue;const ci=CID.get(id);let cls='mdot';
+   if(st.fm==='exp'){if(id===360)cls+=' org';else if(id===sel)cls+=' sel';else if(hot.has(id))cls+=' hot';else if(ci!=null)cls+=' mk'}else{if(id===sel)cls+=' sel';else if(hot.has(id))cls+=' org';else if(ci!=null)cls+=' mk'}
+   g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r0.toFixed(2)}" class="${cls}"${ci!=null?` data-ci="${ci}"`:''}/>`}
+  const mx=Math.max(1,...F.map(f=>f.kg));const P=id=>{const c=CENT.get(id);return c?pj(c):null};
+  for(const f of F){const a=P(f.from),b=P(f.to);if(!a||!b)continue;const dx=b[0]-a[0];const cx=(a[0]+b[0])/2,cy=Math.max(10,Math.min(a[1],b[1])-Math.abs(dx)*.18-14);g+=`<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" class="arc" style="stroke-width:${(1+4*Math.sqrt(f.kg/mx)).toFixed(1)}"/>`}
+  const top=[...F].sort((x,y)=>y.kg-x.kg);const placed=[];const lim=W<600?3:6;const sf=st.fm==='exp'?F.find(f=>f.to===sel):null;const list=sf?[sf].concat(top.filter(f=>f!==sf)):top;
+  for(const f of list){const pt=P(st.fm==='exp'?f.to:f.from);if(!pt)continue;const w=Math.max(62,f.nm.length*11+18),h=34;let bx=pt[0]-w/2,by=pt[1]-h-10;bx=Math.max(4,Math.min(W-w-4,bx));if(by<4)by=pt[1]+10;
+   if(placed.some(p=>bx<p[0]+p[2]+4&&bx+w+4>p[0]&&by<p[1]+h+4&&by+h+4>p[1]))continue;placed.push([bx,by,w]);
+   const isSel=st.fm==='exp'&&f.to===sel;g+=`<g class="callout${isSel?' s':''}"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w}" height="${h}" rx="9"/><text x="${(bx+w/2).toFixed(1)}" y="${(by+13).toFixed(1)}" text-anchor="middle" opacity=".75">${esc(f.nm)}</text><text x="${(bx+w/2).toFixed(1)}" y="${(by+27).toFixed(1)}" text-anchor="middle" class="v">${tn(f.kg)}</text></g>`;if(placed.length>=lim)break}
+  s.innerHTML=g};
+ s.addEventListener('click',e=>{const p=e.target.closest('[data-ci]');if(p){st.gc=+p.dataset.ci;render()}});const ro=new ResizeObserver(draw);ro.observe(s);draw()}
+function rMarket(v){const a=W0(),ci=st.gc,c=C[ci];
+ const chg=C.map((c2,j)=>{const cur=total(j,LAST-5,LAST),prev=total(j,LAST-11,LAST-6);return{c2,j,cur,prev,d:prev?cur/prev-1:Infinity}}).sort((x,y)=>(isFinite(y.d)?y.d:9)-(isFinite(x.d)?x.d:9));
+ const F=flows();const FT=F.reduce((s,f)=>s+f.kg,0);const prevW=REC.filter(r=>r.i>=a-st.per&&r.i<a&&big(r));
+ const ids=REC.filter(r=>r.c===ci&&inW(r)&&big(r));const IDT=sum(ids).kg,K=sum(ids.filter(isCp)).kg,H=sum(ids.filter(r=>r.e==='H')).kg,T=total(ci,a,LAST);
+ const side=st.fm==='exp'?`<div class="scroll"><table><thead><tr><th>도착국</th><th class="r">물량</th><th class="r">비중</th><th class="r">직전 기간 대비</th></tr></thead><tbody>${[...F].sort((x,y)=>y.kg-x.kg).map(f=>{const pv=prevW.filter(r=>r.c===f.ci&&feOk(r)).reduce((s,r)=>s+r.kg,0);const d=a-st.per>=0&&pv?f.kg/pv-1:NaN;return`<tr class="click${f.ci===ci?' on':''}" data-act="fc" data-v="${f.ci}"><td class="nm">${esc(f.nm)}</td><td class="r">${tn(f.kg)}</td><td class="r">${sh(f.kg/FT)}</td><td class="r">${isFinite(d)?dlt(d):'—'}</td></tr>`}).join('')}</tbody></table></div>`
+ :`<div class="rows">${[...F].sort((x,y)=>y.kg-x.kg).map(f=>`<div class="row"><span>${esc(f.nm)}</span><div class="track"><i class="${f.nm==='인도네시아'?'h':'n'}" style="width:${(f.kg/FT*100).toFixed(1)}%"></i></div><span class="v">${sh(f.kg/FT)} · ${tn(f.kg)}</span></div>`).join('')}</div><div style="padding:14px 18px"><div class="kgrid" style="margin-top:0"><div><div class="l">당사 점유</div><div class="v b">${sh(H/T)}</div><div class="s">${tn(H)}</div></div><div><div class="l">${esc(cpN())} 점유</div><div class="v">${sh(K/T)}</div><div class="s">${tn(K)}</div></div><div><div class="l">그 밖의 인니</div><div class="v">${sh((IDT-H-K)/T)}</div><div class="s">${tn(IDT-H-K)}</div></div><div><div class="l">인니 외</div><div class="v">${sh(1-IDT/T)}</div><div class="s">${tn(T-IDT)}</div></div></div></div>`;
+ const ad=chg.filter(o=>isFinite(o.d)).map(o=>Math.abs(o.d)).sort((x,y)=>y-x);const mxd=Math.max(ad[1]||ad[0]||.01,.05);
+ const chgRows=chg.map(o=>`<div class="row" style="grid-template-columns:120px minmax(0,1fr) 80px;cursor:pointer" data-act="fc" data-v="${o.j}"><span>${esc(o.c2.nm)}</span><div style="position:relative;height:8px">${isFinite(o.d)?`<span style="position:absolute;top:0;height:8px;border-radius:4px;${o.d>=0?`left:50%;width:${Math.min(50,o.d/mxd*50).toFixed(1)}%;background:var(--blue)`:`right:50%;width:${Math.min(50,-o.d/mxd*50).toFixed(1)}%;background:var(--k2)`}"></span>`:`<span style="position:absolute;left:50%;top:0;height:8px;width:50%;border-radius:4px;background:repeating-linear-gradient(45deg,var(--blue) 0 2px,var(--blue3) 2px 5px)"></span>`}<span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)"></span></div><span class="v" style="color:${!isFinite(o.d)?'var(--blue)':o.d>=0?'var(--grn)':'var(--red)'}">${isFinite(o.d)?pc(o.d):'신규'}</span></div>`).join('');
+ v.innerHTML=head('시장 흐름','인도네시아에서 출발한 물량이 어디로 가는지, 각 수입국이 어디서 사 오는지를 한 지도에서 바꿔 봅니다.',perSel())+
+ `<section class="card"><div class="ut" style="padding-top:4px"><button class="${st.fm==='exp'?'on':''}" data-act="fm" data-v="exp">수출국 시점 · 인도네시아 출발</button><button class="${st.fm==='imp'?'on':''}" data-act="fm" data-v="imp">수입국 시점 · ${esc(c.nm)} 도착</button>${st.fm==='exp'?`<div class="seg" style="margin:6px 0 6px auto">${[['all','전체'],['CP',cpN()],['H','당사']].map(([k,l])=>`<button class="${st.fe===k?'on':''}" data-act="fe" data-v="${k}">${esc(l)}</button>`).join('')}</div>`:''}</div>
+ <div class="mapwrap"><div class="mstat" style="padding-top:18px">${st.fm==='exp'?`<div><div class="l">도착 국가</div><div class="v">${F.length}<small>개국</small></div></div><div><div class="l">${st.fe==='all'?'인니 출발 물량':(st.fe==='H'?'당사':esc(cpN()))+' 물량'}</div><div class="v">${tn(FT)}</div></div>`:`<div><div class="l">${esc(c.nm)} 전체 수입량</div><div class="v">${tn(T)}</div></div><div><div class="l">인도네시아산 비중</div><div class="v">${sh(IDT/T)}</div></div>`}<div><div class="l">기간</div><div class="v" style="font-size:16px">${winLbl()}</div></div><div><div class="l">통관 자료 기준</div><div class="v" style="font-size:16px">${esc(SRC[0].asof)}</div></div></div><div id="map" style="padding:6px 10px 10px 0"></div></div></section>`+
+ `<div class="grid g2">${card(st.fm==='exp'?'도착국별 물량':`${esc(c.nm)} 수입 출발국`,side,{flush:true,sub:'지도나 표에서 국가를 누르면 선택됩니다'})}${card('시장 크기 변화',`<div class="rows">${chgRows}</div>`,{flush:true,sub:'최근 6개월 전체 수입량 · 그 전 6개월 대비',r:`<a class="btn sm" href="#buyers" data-act="goto" data-go="buyers" data-c="${ci}">${esc(c.nm)} 바이어 ${ic('arrow')}</a>`})}</div><p class="note">Kahatex 외 업체명과 모든 수치는 가상 데이터입니다.</p>`;
+ worldP.then(()=>{if(cur==='market')drawMap($('#map'))})}
+
+/* ---------- 외부: 원료 시세 ---------- */
+function rMaterial(v){const a=Math.max(0,N-Math.max(st.per,12));const L=LAB.slice(a);const fob=f=>monthly(REC.filter(r=>f(r)&&r.t==='FOB'&&big(r))).p;const H=fob(r=>r.e==='H'),K=fob(isCp);
+ const last=arr=>arr[LAST],chg=arr=>arr[LAST]/arr[LAST-3]-1;const f0=x=>nf.format(Math.round(x));
+ v.innerHTML=head('원료 시세','판가는 원료가에 일정한 차이를 두고 정해지므로, 원료와 유가 흐름을 판가와 나란히 봅니다.',perSel())+
+ `<div class="grid g3">${kpi('아크릴로니트릴',f0(last(AN))+'<small>달러/톤</small>',`${dlt(chg(AN))} 3개월 전 대비`,spark(AN.slice(LAST-11),'n',110,34))}${kpi('브렌트유',last(BR).toFixed(1)+'<small>달러/배럴</small>',`${dlt(chg(BR))} 3개월 전 대비`,spark(BR.slice(LAST-11),'n',110,34))}${kpi('아크릴 단섬유',f0(last(ASF))+'<small>달러/톤</small>',`${dlt(chg(ASF))} CCFGroup 기준`,spark(ASF.slice(LAST-11),'n',110,34))}</div>`+
+ `<div class="grid g21">${card('판가와 원사 기준가','<div id="m4"></div>',{sub:'FOB · 원사 기준가는 단섬유 시세에 가공비를 더한 추정',r:legend([{nm:'당사',c:'h'},{nm:cpN(),c:'k'},{nm:'원사 기준가',c:'o'}])})}${card('원료 대비 판가 차이','<div id="m5"></div>',{sub:'당사 FOB 판가 − 아크릴로니트릴 kg당'})}</div><p class="note">원료 구매가는 인니 ERP에 있고 확정 권한은 본사에 있어, 실제 운영에서는 구매가로 바꿔 계산합니다. 모든 수치는 가상 데이터입니다.</p>`;
+ line($('#m4'),{lab:L,ser:[{nm:'당사 FOB',c:'h',v:H.slice(a)},{nm:cpN()+' FOB',c:'k',v:K.slice(a)},{nm:'원사 기준가',c:'o',v:YB.slice(a)}],fmt:pr,h:300});
+ line($('#m5'),{lab:L,ser:[{nm:'판가 − 원료',c:'h',v:H.map((p,i)=>p==null?null:p-AN[i]/1000).slice(a)}],fmt:pr,h:300,area:true})}
+
+/* ---------- 데이터 관리 ---------- */
+function rData(v){const termRows=C.map((c,ci)=>{const rs=REC.filter(r=>r.c===ci&&big(r)&&r.i>LAST-12);const f=rs.filter(r=>r.t==='FOB').length/rs.length;return`<tr><td class="nm">${esc(c.nm)}</td><td><span class="tag ${f>=.5?'b':'k'}">${f>=.5?'FOB':'CIF·CFR'}</span></td><td style="min-width:160px"><div class="track"><i class="h" style="width:${(f*100).toFixed(1)}%"></i><i class="k" style="width:${((1-f)*100).toFixed(1)}%"></i></div></td><td class="r">${sh(f)} / ${sh(1-f)}</td><td><span class="tag n">해외영업팀 확인 전</span></td></tr>`}).join('');
+ const compRows=COMP.map(e=>{const rs=REC.filter(r=>r.e===e&&big(r)&&r.i>LAST-12);return`<tr><td class="nm"><i class="sw ${clsOf(e)}"></i>${EX[e]}</td><td>${e==='K'?'<code>KAHATEX</code>':'<span class="note" style="margin:0">가상 · 실제 업체명 입력 예정</span>'}</td><td class="r">${tn(sum(rs).kg)}</td><td class="r">${new Set(rs.map(r=>r.c)).size}개국</td><td>${e==='K'?stTag('정상'):'<span class="tag n">시연용</span>'}</td></tr>`}).join('');
+ v.innerHTML=head('데이터 관리','원천마다 데이터 기준일이 다릅니다. ERP는 직접 연결하지 않고 엑셀을 올리며, 통관 자료도 API 연결 전까지 같은 방식으로 쌓습니다.')+
+ card('데이터 원천',`<div class="scroll"><table><thead><tr><th>원천</th><th>구분</th><th>사용 부서</th><th>내용</th><th>연결 방식</th><th class="r">데이터 기준일</th><th class="r">마지막 반영</th><th>상태</th></tr></thead><tbody>${SRC.map(s=>`<tr><td class="nm">${esc(s.nm)}</td><td><span class="tag ${s.grp==='내부'?'b':'n'}">${s.grp}</span></td><td>${esc(s.who)}</td><td>${esc(s.what)}</td><td>${esc(s.how)}</td><td class="r">${esc(s.asof)}</td><td class="r">${esc(s.upd)}</td><td>${stTag(s.st)}</td></tr>`).join('')}</tbody></table></div>`,{flush:true,sub:'내부 데이터 2곳 · 외부 시장 4곳'})+
+ `<div class="grid g21">${card('자료 올리기',`<div style="margin-bottom:12px"><label class="chipd">원천<select id="upk"><option value="cb">크로스보더 · 통관 건별 자료</option><option value="erp1">국내 ERP · 더존 iU</option><option value="erp2">인니 ERP · SystemEver</option></select></label></div>
+ <label class="drop" id="drop" for="upf"><b>엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b><br><span class="note" style="margin:0">xls, xlsx, csv · 크로스보더 다운로드 양식은 머리글 이름으로 열을 자동 매칭합니다</span></label><input id="upf" type="file" accept=".xls,.xlsx,.csv" hidden>
+ <div id="uplog"></div><p class="note">올린 자료는 이 브라우저에서만 반영되는 시연 동작입니다. 서버 구축 후에는 팀 전체에 같은 자료가 쌓입니다.</p>`,{r:' '})}
+ ${card('반영 기록',`<ul class="alist">${LOG.map(l=>`<li><span class="ai" style="background:var(--blue)"></span><div class="t">${esc(l.s)}<small>${esc(l.m)}</small><small class="num">${esc(l.d)}</small></div></li>`).join('')}</ul>`,{flush:true,r:' '})}</div>`+
+ card('추적 경쟁사',`<table><thead><tr><th>경쟁사</th><th>통관 수출 업체명 매칭</th><th class="r">최근 1년 물량</th><th class="r">출하 국가</th><th>상태</th></tr></thead><tbody>${compRows}</tbody></table>`,{flush:true,sub:'통관 자료의 수출 업체명으로 자동 분류합니다 · 새 수출 업체가 들어오면 비교 대상 검색에 자동으로 나타납니다',r:' '})+
+ card('국가별 거래조건',`<div class="scroll"><table><thead><tr><th>국가</th><th>주 거래조건</th><th>FOB / CIF·CFR</th><th class="r">비중</th><th>기준 확정</th></tr></thead><tbody>${termRows}</tbody></table></div>`,{flush:true,sub:'최근 1년 출하 건수 기준 · CIF·CFR은 운임이 포함되어 FOB와 바로 비교할 수 없습니다',r:' '});
+ const dz=$('#drop'),inp=$('#upf');
+ dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+ dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)upload(f,$('#upk').value)});
+ inp.addEventListener('change',()=>{const f=inp.files[0];if(f)upload(f,$('#upk').value);inp.value=''})}
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+
+const upOpen=()=>!$('#upm').hidden;
+function refreshAfterUp(k){if(cur==='data'){rData($('#view'));const u=$('#upk');if(u)u.value=k}else if(!upOpen())render()}
+const erpLine=()=>`<span class="erpl">국내 ERP <b>${esc(SRC[4].asof)}</b> · 인니 ERP <b>${esc(SRC[5].asof)}</b> 기준</span>`;
+function openUp(){const m=$('#upm');m.hidden=false;$('#uplog2').innerHTML='';const dz=$('#drop2'),inp=$('#upf2');
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)upload(f,$('#upk2').value)};
+ inp.onchange=()=>{const f=inp.files[0];if(f)upload(f,$('#upk2').value);inp.value=''};setTimeout(()=>$('#upk2').focus(),30)}
+function closeUp(){$('#upm').hidden=true;if(['sales','customers'].includes(cur))render()}
+async function upload(f,k){const src=SRC.find(s=>s.k===k);const say=h=>{const o=upOpen()?$('#uplog2'):$('#uplog');if(o)o.innerHTML=`<div style="margin-top:14px">${h}</div>`};
+ if(!window.XLSX){say('<p class="note">엑셀 해석 도구를 불러오지 못했습니다.</p>');return}
+ let rows;try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}catch(e){say(`<p class="note">${esc(f.name)} 파일을 읽지 못했습니다.</p>`);return}
+ if(k!=='cb'){src.upd=now().slice(0,10);LOG.unshift({d:now(),s:src.nm,m:`${f.name} · ${rows.length}행 확인`});refreshAfterUp(k);say(`<div class="vd"><div class="big">${nf.format(rows.length)}</div><p>${esc(f.name)}에서 행을 확인했습니다<small>ERP 양식의 열 매칭은 현업이 함께 볼 항목을 정한 뒤 연결합니다</small></p></div>`);return}
+ const hi=rows.slice(0,15).findIndex(r=>r.some(x=>/^importer$/i.test(String(x).trim()))&&r.some(x=>/^exporter$/i.test(String(x).trim())));
+ if(hi<0){say('<p class="note">머리글 행을 찾지 못했습니다. importer, exporter 열이 있는 크로스보더 다운로드 파일인지 확인하세요.</p>');return}
+ const h=rows[hi].map(x=>String(x).trim());const FM={date:[/^date$/i,'신고일'],ser:[/serial number/i,'신고번호'],imp:[/^importer$/i,'수입 업체'],cty:[/country of importer|^destination country$/i,'도착국'],exp:[/^exporter$/i,'수출 업체'],kg:[/^net weight/i,'순중량'],usd:[/^fob amount \(usd\)|^fob amount|^amount/i,'금액'],t:[/trade method/i,'거래조건']};
+ const ix={};for(const q in FM)ix[q]=h.findIndex(x=>FM[q][0].test(x));
+ const need=['date','imp','exp','kg','usd','cty'].filter(q=>ix[q]<0);if(need.length){say(`<p class="note">필수 열을 찾지 못했습니다: ${need.map(q=>FM[q][1]).join(', ')}</p>`);return}
+ let add=0,dup=0,oor=0,unk=0,nb=0,mx='';const unkSet=new Set();
+ for(const r of rows.slice(hi+1)){if(!r[ix.imp])continue;const ser=ix.ser>=0?String(r[ix.ser]).trim():'';if(ser&&SERS.has(ser)){dup++;continue}
+  const dm=String(r[ix.date]).match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(!dm){oor++;continue}const mi=MONTHS.findIndex(m=>m.y===+dm[1]&&m.m===+dm[2]);if(mi<0){oor++;continue}
+  const cn=String(r[ix.cty]).trim().toUpperCase();const ci=CEN.get(cn);if(ci==null){unk++;unkSet.add(cn);continue}
+  const kg=parseFloat(String(r[ix.kg]).replace(/,/g,'')),u=parseFloat(String(r[ix.usd]).replace(/,/g,''));if(!(kg>0)||!(u>0)){oor++;continue}
+  const ex=String(r[ix.exp]).toUpperCase();const e=/KAHATEX/.test(ex)?'K':/HANIL/.test(ex)?'H':'O';
+  const im=String(r[ix.imp]).trim();let b=B.find(x=>x.c===ci&&x.key===im.toUpperCase());if(!b){b={id:B.length,c:ci,nm:im,key:im.toUpperCase(),pref:'?',w:0,ch:'ID',adj:0,em:'미확보',tel:'미확보'};B.push(b);nb++}
+  const tt=ix.t>=0?String(r[ix.t]).toUpperCase():'';const t=/CIF/.test(tt)?'CIF':/CFR|C&F/.test(tt)?'CFR':'FOB';
+  addRec({i:mi,d:+dm[3],c:ci,e,b:b.id,kg,p:u/kg,t,ser:ser||undefined,ch:e==='H'?'ID':null,up:1});add++;const ds=`${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;if(ds>mx)mx=ds}
+ if(add){src.upd=now().slice(0,10);if(mx>src.asof)src.asof=mx}
+ LOG.unshift({d:now(),s:src.nm,m:`${f.name} · ${add}건 추가, 중복 ${dup}건, 범위 밖 ${oor}건, 미등록 국가 ${unk}건`});
+ refreshAfterUp(k);
+ say(`<div class="kgrid" style="margin-top:6px">${[['추가된 신고',nf.format(add),`신규 바이어 ${nb}곳`,'b'],['중복 제외',nf.format(dup),'신고번호 기준',''],['기간 밖·값 오류',nf.format(oor),`${MONTHS[0].l} ~ ${MONTHS[LAST].l}만 반영`,''],['미등록 국가',nf.format(unk),unkSet.size?esc([...unkSet].slice(0,3).join(', ')):'없음','']].map(([l,v2,s2,c2])=>`<div><div class="l">${l}</div><div class="v ${c2}">${v2}</div><div class="s">${s2}</div></div>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><table><thead><tr><th>항목</th><th>매칭된 열</th></tr></thead><tbody>${Object.keys(FM).map(q=>`<tr><td style="width:140px">${FM[q][1]}</td><td>${ix[q]>=0?`<code>${esc(h[ix[q]])}</code>`:'<span class="note" style="margin:0">없음 · 기본값 사용</span>'}</td></tr>`).join('')}</tbody></table></div>`);
+ toast(`${add}건을 반영했습니다.`)}
+
+/* ---------- 데이터 도우미 ---------- */
+const EXQ=['3분기 케냐에서 경쟁사와 우리 중 누가 비싸게 팔았나','에티오피아 경쟁사 바이어 상위 5곳','최근 6개월 방글라데시 점유율','커지는 시장은 어디인가'];
+function answer(q){const Q=q.toUpperCase();let ci=C.findIndex(c=>q.includes(c.nm)||Q.includes(c.en));if(ci<0&&/튀르키예|터키/.test(q))ci=10;
+ const nm0=COMP.filter(e=>Q.includes(EX[e].toUpperCase())||(e==='K'&&/카하텍스/.test(q)));const named=nm0.length?nm0:cpList();const nmC=named.length>1?'경쟁사 전체':EX[named[0]];const inC=r=>named.includes(r.e);
+ let rg=null,lbl='';const qm=q.match(/([1-4])\s*분기/),ym=q.match(/(20\d{2})\s*년?|(\d{2})\s*년/);let y=ym?(ym[1]?+ym[1]:2000+ +ym[2]):null;
+ if(qm){const qq=+qm[1];if(!y)y=(qq-1)*3+1>10?2025:2026;const s=MONTHS.findIndex(m=>m.y===y&&m.m===(qq-1)*3+1);if(s<0)return`${y}년 ${qq}분기 자료가 없습니다. 자료 범위는 ${ml(0)}부터 ${ml(LAST)}까지입니다.`;rg=[s,Math.min(s+2,LAST)];lbl=`${y}년 ${qq}분기`}
+ const mm=q.match(/(\d+)\s*개월/);if(!rg&&mm){const n=Math.min(+mm[1],N);rg=[N-n,LAST];lbl=`최근 ${n}개월`}
+ if(!rg){rg=[W0(),LAST];lbl=perLbl()}
+ const rs=REC.filter(r=>r.i>=rg[0]&&r.i<=rg[1]&&big(r)&&(ci<0||r.c===ci));const where=ci<0?'전체 국가':C[ci].nm;
+ if(/거래처|바이어|업체/.test(q)&&!/누가/.test(q)){const us=/당사|우리|한일/.test(q);const f=us?(r=>r.e==='H'):inC;const m=new Map();rs.filter(f).forEach(r=>m.set(r.b,(m.get(r.b)||0)+r.kg));const L=[...m].sort((a,b)=>b[1]-a[1]).slice(0,5);const who=us?'당사':nmC;
+  if(!L.length)return`${lbl} ${where}에서 ${who} 바이어를 찾지 못했습니다.`;return`<b>${lbl} ${where} ${who} 바이어 상위 ${L.length}곳</b><br>`+L.map(([b,kg],k)=>`${k+1}. ${esc(B[b].nm)} · ${tn(kg)}`).join('<br>')}
+ if(/비싸|싸게|단가|가격/.test(q)){const f=rs.filter(r=>r.t==='FOB');const H=sum(f.filter(r=>r.e==='H'));const rowsC=named.map(e=>({e,s:sum(f.filter(r=>r.e===e))})).filter(o=>o.s.n);if(!H.n||!rowsC.length)return`${lbl} ${where}에는 비교할 FOB 출하가 충분하지 않습니다.`;
+  const top=[{nm:'당사',p:H.p,s:H}].concat(rowsC.map(o=>({nm:EX[o.e],p:o.s.p,s:o.s}))).sort((a,b)=>b.p-a.p);
+  return`<b>${lbl} ${where}, FOB 기준 가장 비싸게 판 곳은 ${top[0].nm}입니다.</b><br>`+top.map(o=>`${o.nm} 평균 ${pr(o.p)}달러/kg (${o.s.n}건, ${tn(o.s.kg)})`).join('<br>')}
+ if(/점유|비중/.test(q)){const cs=ci<0?C.map((_,j)=>j):[ci];const T=cs.reduce((s,j)=>s+total(j,rg[0],rg[1]),0);const H=sum(rs.filter(r=>r.e==='H')).kg;return`<b>${lbl} ${where} 전체 수입량 ${tn(T)} 중</b><br>당사 ${sh(H/T)}, `+named.map(e=>`${EX[e]} ${sh(sum(rs.filter(r=>r.e===e)).kg/T)}`).join(', ')}
+ if(/커지|성장|늘|줄|신규/.test(q)){const L=C.map((c,j)=>{const a=total(j,LAST-5,LAST),b=total(j,LAST-11,LAST-6);return{c,d:b?a/b-1:Infinity}}).sort((a,b)=>b.d-a.d);return`<b>최근 6개월 수입량이 크게 늘어난 시장</b><br>`+L.slice(0,4).map(o=>`${esc(o.c.nm)} ${isFinite(o.d)?pc(o.d):'신규'}`).join(', ')+`<br><br><b>줄어든 시장</b><br>`+L.slice(-3).reverse().map(o=>`${esc(o.c.nm)} ${pc(o.d)}`).join(', ')}
+ if(/물량|많이|얼마/.test(q)){if(ci<0){const L=C.map((c,j)=>({c,kg:rs.filter(r=>r.c===j).reduce((s,r)=>s+r.kg,0)})).sort((a,b)=>b.kg-a.kg).slice(0,6);return`<b>${lbl} 인도네시아 출발 물량 상위 국가</b><br>`+L.map(o=>`${esc(o.c.nm)} ${tn(o.kg)}`).join(', ')}
+  return`<b>${lbl} ${where} 인도네시아 출발 물량</b><br>`+['H',...COMP,'O'].map(e=>`${EX[e]} ${tn(sum(rs.filter(r=>r.e===e)).kg)}`).join(', ')}
+ return`아직 이해하지 못한 질문입니다. 국가 이름과 함께 <b>단가, 물량, 점유율, 바이어, 커지는 시장</b> 중 하나를 넣어 물어보세요. 업체 이름(예: Kahatex)을 넣으면 그 업체와 비교합니다.`}
+function drawChat(){const m=$('#msgs');m.innerHTML=`<div class="msg bot">국가, 기간, 경쟁사, 궁금한 항목을 문장으로 물어보세요. 화면과 같은 데이터로 바로 계산합니다.</div>`+st.chat.map(x=>`<div class="msg me">${esc(x.q)}</div><div class="msg bot">${x.a}</div>`).join('');m.scrollTop=m.scrollHeight;
+ $('#sugg').innerHTML=EXQ.filter(q=>!st.chat.some(x=>x.q===q)).slice(0,3).map(q=>`<button data-act="exq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+function ask(q){st.chat.push({q,a:answer(q)});drawChat()}
+function toggleChat(on){const c=$('#chat');const open=on??c.classList.contains('off');c.classList.toggle('off',!open);$('#fab').setAttribute('aria-expanded',open);if(open){drawChat();setTimeout(()=>$('#cq').focus(),60)}}
+$('#fab').addEventListener('click',()=>toggleChat());$('#chx').addEventListener('click',()=>toggleChat(false));
+$('#cin').addEventListener('submit',e=>{e.preventDefault();const q=$('#cq').value.trim();if(q){ask(q);$('#cq').value=''}});
+
+/* ---------- 검색과 알림 ---------- */
+$('#qbtn').addEventListener('click',()=>{const p=$('#qpop');p.hidden=!p.hidden;$('#bellpop').hidden=true;if(!p.hidden)setTimeout(()=>$('#q').focus(),30)});
+$('#q').addEventListener('input',()=>{$('#qres').innerHTML=searchHTML($('#q').value)||'<p class="empty" style="padding:14px">이름을 입력하면 바로 찾습니다</p>'});
+document.addEventListener('click',e=>{if(!e.target.closest('#qpop')&&!e.target.closest('#qbtn'))$('#qpop').hidden=true;if(!e.target.closest('#bell')&&!e.target.closest('#bellpop'))$('#bellpop').hidden=true;if(!e.target.closest('.hsearch')){const hp=$('#hqpop');if(hp)hp.hidden=true;const mp=$('#mqpop');if(mp)mp.hidden=true}if(!e.target.closest('.csearch')){const cp=$('#cppop');if(cp)cp.hidden=true}if(!e.target.closest('.ddw')&&st.ddOpen){st.ddOpen=false;const p=document.querySelector('.ddpop');if(p)p.hidden=true}});
+$('#bell').addEventListener('click',()=>{const p=$('#bellpop');$('#qpop').hidden=true;if(p.hidden){p.innerHTML=`<div style="padding:8px 12px 6px;font-weight:600;color:var(--ink)">내 담당 바이어 변화</div>`+alertList(alerts(st.pins));p.hidden=false}else p.hidden=true});
+
+
+/* ---------- 비교 대상 (국가 → 업체 검색) ---------- */
+function cmpBar(lock,noC){const ci=st.gc;st.noC=!!noC;const full=st.cps.length>=3;return`<section class="cmp"><span class="cl">비교 대상</span>${noC?'':`<label class="chipd">국가<select data-ch="gc" aria-label="국가"${lock?' disabled':''}>${C.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(c.nm)}</option>`).join('')}</select></label>`}<span class="cs">${st.cps.map((e,k)=>`<span class="cchip"><i class="sw ${['k','x','y'][k]}"></i>${esc(EX[e])}<button data-act="cpx" data-v="${e}" aria-label="${esc(EX[e])} 빼기">×</button></span>`).join('')}</span><div class="csearch"><svg><use href="#i-search"/></svg><input id="cpq" type="text" placeholder="${full?'최대 세 곳까지 비교합니다':noC?'비교할 수출 업체 검색':esc(C[ci].nm)+'에 출하한 업체 검색'}" autocomplete="off" aria-label="비교할 업체 검색"${full?' disabled':''}><div class="pop" id="cppop" hidden></div></div>${lock?`<span class="note" style="margin:0">바이어 국가로 고정</span>`:''}</section>`}
+function cpOptions(q){const ci=st.gc;const m=new Map(),all=new Map();REC.forEach(r=>{if(!big(r)||r.i<=LAST-12||!COMP.includes(r.e))return;all.set(r.e,(all.get(r.e)||0)+r.kg);if(r.c===ci)m.set(r.e,(m.get(r.e)||0)+r.kg)});
+ const Q=q.trim().toUpperCase();const nc=st.noC;const L=COMP.filter(e=>!st.cps.includes(e)&&EX[e].toUpperCase().includes(Q)).map(e=>({e,kg:nc?(all.get(e)||0):(m.get(e)||0),tot:all.get(e)||0})).sort((a,b)=>b.kg-a.kg||b.tot-a.tot);
+ return L.length?`<div class="poph">${nc?'전체 국가':esc(C[ci].nm)} 최근 1년 출하 물량 순</div>`+L.map(o=>`<button class="it" data-act="cpadd" data-v="${o.e}"><span>${esc(EX[o.e])}</span><small>${o.kg?(nc?'전체 ':esc(C[ci].nm)+' ')+tn(o.kg):'이 나라 출하 없음 · 전체 '+tn(o.tot)}</small></button>`).join(''):'<p class="empty" style="padding:14px">검색 결과가 없습니다</p>'}
+function bindCmp(){const q=$('#cpq'),p=$('#cppop');if(!q)return;const show=()=>{p.innerHTML=cpOptions(q.value);p.hidden=false};q.addEventListener('focus',show);q.addEventListener('input',show);q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=p.querySelector('[data-act=cpadd]');if(f)f.click()}})}
+
+/* ---------- 메뉴와 라우팅 ---------- */
+const ROUTES={home:['홈',rHome,''],mine:['내 담당 바이어',rMine,''],account:['바이어 상세',rAccount,''],sales:['판매 실적',rSales,'in'],customers:['고객사별 판매',rCustomers,'in'],price:['경쟁사 가격',rPrice,'ex'],buyers:['국가·바이어',rBuyers,'ex'],market:['시장 흐름',rMarket,'ex'],material:['원료 시세',rMaterial,'ex'],data:['데이터 관리',rData,'']};
+const GRP={in:['sales','customers'],ex:['price','buyers','market','material']};
+let cur='home';
+function renderNav(){const k=cur==='account'?'mine':cur;document.querySelectorAll('#snav a,.sfoot a').forEach(a=>a.classList.toggle('on',a.dataset.r===k))}
+function render(){renderNav();try{ROUTES[cur][1]($('#view'));const wh={price:1}[cur];$('#ctxbar').hidden=!wh;document.querySelector('.top').classList.toggle('has',!!wh);const G={in:'내부 데이터',ex:'외부 시장'}[ROUTES[cur][2]];$('#ctx').innerHTML=wh?cmpBar(cur==='account',cur==='home'||cur==='mine'):`<span class="crumb">${G?G+' · ':''}<b>${ROUTES[cur][0]}</b></span>`;if(wh)bindCmp();}catch(err){$('#view').innerHTML=`<p class="empty">화면을 그리는 중 문제가 생겼습니다: ${esc(err.message)}</p>`;console.error(err)}}
+function route(){const k=location.hash.slice(1);const m=k.match(/^acc-(\d+)$/);if(m&&B[+m[1]]){st.acc=+m[1];save();cur='account'}else cur=(ROUTES[k]&&k!=='account')?k:'home';render();window.scrollTo(0,0)}
+function openAcc(id){$('#qpop').hidden=true;location.hash='acc-'+id}
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(upOpen()){closeUp();return}toggleChat(false);$('#qpop').hidden=true;$('#bellpop').hidden=true}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,vv=t.dataset.v;
+ switch(a){
+ case'tab':st.grp=vv;location.hash=GRP[vv][0];break;
+ case'acc':openAcc(+vv);break;
+ case'pin':{const id=+vv;const k=st.pins.indexOf(id);if(k>=0){st.pins.splice(k,1);toast('내 담당 바이어에서 해제했습니다.')}else{st.pins.push(id);toast('내 담당 바이어에 고정했습니다.')}save();render();break}
+ case'alw':st.alw=vv;render();break;
+ case'pc':st.gc=+vv;st.gc=+vv;render();break;
+ case'bc':st.gc=+vv;render();break;
+ case'btab':st.btab=vv;render();break;
+ case'brel':st.brel=vv;render();break;
+ case'bsup':{st.bsup=st.bsup||[];st.bsup=st.bsup.includes(vv)?st.bsup.filter(e=>e!==vv):[...st.bsup,vv];render();break}
+ case'bsupclr':st.bsup=[];st.ddOpen=false;render();break;
+ case'ddsup':st.ddOpen=!st.ddOpen;{const p=document.querySelector('.ddpop');if(p)p.hidden=!st.ddOpen}break;
+ case'fm':st.fm=vv;render();break;
+ case'fe':st.fe=vv;render();break;
+ case'fc':st.gc=+vv;render();break;
+ case'goto':{e.preventDefault();$('#qpop').hidden=true;$('#bellpop').hidden=true;const c=+t.dataset.c;const go=t.dataset.go;const b=t.dataset.b;
+  if(go==='account'&&b!==''&&b!=null){openAcc(+b);break}
+  if(go==='price'){st.gc=c;st.gc=c}else if(go==='buyers'){st.gc=c;st.btab='all'}else st.gc=c;
+  if(location.hash==='#'+go)render();else location.hash=go;break}
+ case'copyBuyers':{const L=buyerRows(st.gc);const hd=['국가','바이어','구분','물량(kg)',...SUPS.map(e=>EX[e]+'(kg)'),'주 공급처','평균단가(USD/kg)','최근거래','이메일','전화'];copy([hd.join('\t')].concat(L.map(o=>[C[st.gc].nm,o.b.nm,o.H?'당사 고객사':'신규 후보',Math.round(o.kg),...SUPS.map(e=>Math.round(o[e])),EX[o.main],(o.usd/o.kg).toFixed(3),dstr(o.last,o.ld),o.b.em,o.b.tel].join('\t'))).join('\n'));break}
+ case'copyMail':copy($('#mailtx').value);break;
+ case'exq':ask(t.dataset.q);break;
+ case'openUp':openUp();break;
+ case'closeUp':closeUp();break;
+ case'pinadd':{const id=+vv;if(!st.pins.includes(id)){st.pins.push(id);save();toast(`내 담당 바이어에 추가했습니다 · ${B[id].nm}`)}render();break}
+ case'pinrm':{e.stopPropagation();st.pins=st.pins.filter(x=>x!==+vv);save();render();break}
+ case'cpadd':if(st.cps.length<3){st.cps.push(vv);save();render()}break;
+ case'cpx':if(st.cps.length>1){st.cps=st.cps.filter(e=>e!==vv);save();render()}else toast('비교할 업체가 하나는 있어야 합니다.');break;
+ }});
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='of-p'){const p=parseFloat(e.target.value);if(p>0){st.offer.p=p;drawOffer()}}
+ else if(id==='bd0'||id==='bd1'){const a=parseFloat($('#bd0').value),b=parseFloat($('#bd1').value);if(a>0&&b>a){st.bands=[a,b];drawMix()}}});
+document.addEventListener('change',e=>{const t=e.target,id=t.id,ch=t.dataset.ch;
+ if(ch==='per'){st.per=+t.value;save();render()}else if(ch==='gc'){st.gc=+t.value;save();render()}else if(ch==='terms'){st.terms=t.value;render()}else if(ch==='pc'){st.gc=+t.value;render()}else if(ch==='sc'){st.sc=+t.value;render()}
+ else if(ch==='cuC'){st.cuC=+t.value;render()}else if(ch==='cuCh'){st.cuCh=t.value;render()}else if(ch==='cuSort'){st.cuSort=t.value;render()}
+ else if(id==='of-c'){st.gc=+t.value;drawOffer()}else if(id==='of-t'){st.offer.t=t.value;drawOffer()}
+ else if(t.dataset.sup){const e=t.dataset.sup;st.bsup=st.bsup||[];st.bsup=t.checked?[...st.bsup,e]:st.bsup.filter(x=>x!==e);st.ddOpen=true;render()}
+ else if(id==='bdadj'){st.adj=t.checked;drawMix()}else if(id==='nos'){st.noS=t.checked;render()}});
+{let fresh=true;try{fresh=!localStorage.getItem('acr-plat')}catch(e){}if(fresh){const mv=alerts().find(a=>a.k==='m');if(mv&&!st.pins.includes(mv.b))st.pins.push(mv.b)}}
+route();
+}
+
+</script>
+</body>
+</html>
